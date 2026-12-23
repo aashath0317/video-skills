@@ -16,6 +16,8 @@ You make films where a stranger understands a hard product on the first watch, a
 3. **Every hard idea becomes one object that changes state in front of you.** Never explain a process with words on a slide. See `references/pictures.md`.
 4. **A cut hides at top speed.** Speed up into the cut, slow down out of it, in the same direction. This is why hard cuts feel smooth.
 
+**Read `references/quality.md` first.** It holds what the user approved and rejected, and the two sample films every new film starts from.
+
 ## Steps
 
 Work through these in order. Do not start building before step 4 is written down.
@@ -58,18 +60,20 @@ Check the table before building:
 Get or make the voice before animating: the film is cut to it. `kit/voice.mjs` makes one with ElevenLabs (tell the user the price and get a yes first). See `references/sound.md`. Then run `node kit/plan.mjs words.json` to get suggested cut frames (about 4 frames before each phrase).
 
 ### 6. Build
-Look at `examples/tallo/` first: `SHOTS.md` is a finished shot list and `film.html` the 45-second film built from it (invented product). `examples/lockstep/` is a dark 30-second film without a voice. Learn from how they are made; do not reuse their scenes or colours.
+**Start every new film with `node <this skill>/starter/new.mjs <project> [--style=ui | --style=art]`** (`references/starter.md`). It copies one of the two approved films with its renderer, typeface and After Effects scripts; you replace the story, scenes, colours and logo. Every scene is written once for the browser and for After Effects.
 
-Copy `kit/` into the project. Build one HTML file with `film.js` and `parts.js`; `references/toolkit.md` lists everything with examples. Motion rules are in `references/motion.md`; read it before the first scene. Build 2 or 3 scenes, render, look, and only then do the rest.
+More to learn from: `examples/tallo/`: `SHOTS.md` is a finished shot list and `film.html` the 45-second film built from it (invented product). `examples/lockstep/` is a dark 30-second film without a voice. Learn from how they are made; do not reuse their scenes or colours.
+
+The starter brings `kit/` along; `references/toolkit.md` lists it. Motion rules are in `references/motion.md`; read it before the first scene. Build 2 or 3 scenes, render, look, and only then do the rest.
 
 ### 7. Check, and fix what you find
-Follow `references/checks.md`. It is not optional: render, look at every scene at full size, run `check.mjs`, compare with the shot list. Expect to do two or three rounds.
+Follow `references/checks.md`. It is not optional: render, look at every scene at full size, run `check.mjs` and `alive.mjs`, compare with the shot list, and go through "Before you show it" in `references/quality.md`. Expect to do two or three rounds.
 
 ### 8. Sound and delivery
 No sound effects unless the user asks for them in this video; they add their own (`references/sound.md`). Mix with `kit/mix.mjs`, deliver a 1920x1080 MP4, and say plainly what is a placeholder (voice, music, photos, data).
 
 ### 9. After Effects, in the same go
-**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, following `references/after-effects.md`. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
+**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs`, `node ae/compare.mjs` and `node ae/render.mjs` from the starter (Windows and Mac). `references/after-effects.md` has the traps. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
 
 ## Rules that are easy to break
 - Text is read, not decorated: titles stay long enough to read (times in `references/story.md`), dark on light or light on dark, never over busy UI.

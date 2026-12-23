@@ -1,0 +1,5 @@
+function main(here){HERE=OUTD;var P=app.project;FOLD=P.items.addFolder("Parts");var SC=P.items.addFolder("Scenes"),f=File(here+"timing.js");f.encoding="UTF-8";f.open("r");var T=eval("("+f.read()+")"),i,X,l;f.close();try{common()}catch(e){LOG.push("common: "+e.toString()+" @"+e.line)}
+ var F={market:s1,you:s2,miss:s3,panic:s4,meet:s5,connect:s6,safe:s7,pick:s8,grid:sGrid,test:s12,plan:s13,end:s14},M=P.items.addComp("FYDBLOCK - MASTER",1920,1080,1,T.len/FPS,FPS);
+ for(i=0;i<T.scenes.length;i++){var s=T.scenes[i];try{X=F[s.id](s.len);X.c.parentFolder=SC;l=M.layers.add(X.c);l.startTime=s.start/FPS;l.name=X.c.name;l.moveToEnd()}catch(e){LOG.push(s.id+": "+e.toString()+" @"+e.line)}}
+ var A=P.items.addFolder("Sound"),C={};for(i=0;i<T.audio.length;i++){var a=T.audio[i];try{if(!C[a.file]){C[a.file]=P.importFile(new ImportOptions(File(a.file)));C[a.file].parentFolder=A}l=M.layers.add(C[a.file]);l.startTime=a.at/FPS;l.name=a.name;l.property("ADBE Audio Group").property("ADBE Audio Levels").setValue([a.gain||0,a.gain||0]);l.moveToEnd()}catch(e){LOG.push("audio "+a.name+": "+e.toString())}}
+ LOG.push("master layers "+M.numLayers+", items "+P.numItems);M.openInViewer()}

@@ -4,19 +4,40 @@ Say what your product is. You get a finished motion-graphics video **and** an Af
 
 > Make a 2D video for my booking app
 
-## Install (Windows, about 10 minutes)
+## Install (about 10 minutes)
 
 You don't need a GitHub account.
 
-1. **[Download the zip](https://github.com/aashath0317/video-skills/archive/refs/heads/main.zip)**, right-click it and choose **Extract All**.
-2. Double-click **`install.cmd`**. It copies the skills for Claude and ChatGPT.
-3. Double-click **`install-programs.cmd`**. It installs the free programs the skills need: Node.js, Python, FFmpeg and Git. Programs you already have are skipped.
-4. Install [Google Chrome](https://www.google.com/chrome/) and [Adobe After Effects](https://www.adobe.com/products/aftereffects.html), if you don't have them.
-5. Restart Claude or ChatGPT, open a **new** chat and say:
+**[Download the zip](https://github.com/aashath0317/video-skills/archive/refs/heads/main.zip)** first.
 
-   > Set up mgd on this PC
+### Windows
+
+1. Right-click the zip and choose **Extract All**.
+2. Double-click **`install.cmd`**. It copies the skills and installs the two typefaces.
+3. Double-click **`install-programs.cmd`**. It installs the free programs the skills need: Node.js, Python, FFmpeg and Git. Programs you already have are skipped.
 
 If Windows shows a blue warning, click **More info**, then **Run anyway**.
+
+### Mac
+
+1. Double-click the zip to unpack it.
+2. Install [Homebrew](https://brew.sh) if you don't have it. It is needed for the free programs.
+3. Open **Terminal**, type `bash` and a space, drag the file **`install-mac.sh`** into the window, and press Return.
+
+On a Mac, save your work and **quit After Effects** before Claude builds a project. The first time, macOS asks whether the app may control After Effects: click **Allow**. The Mac scripts are new and have not been tested on a real Mac yet.
+
+### Both
+
+1. Install [Google Chrome](https://www.google.com/chrome/) and [Adobe After Effects](https://www.adobe.com/products/aftereffects.html), if you don't have them.
+2. Restart Claude or ChatGPT, open a **new** chat and say:
+
+   > Set up mgd on this computer
+
+## For the best quality
+
+- Use the **strongest model** and **high effort**. The films these skills were tuned on were made with Claude Opus 5.6 on high. A smaller model makes simpler scenes.
+- Start a **new chat** for each video.
+- Send your logo and real screenshots.
 
 ## Which app can I use?
 
@@ -43,7 +64,7 @@ It helps to add your logo, screenshots and brand colours.
 
 ## Voice and music (optional)
 
-- **ElevenLabs:** use your own account. In Windows search, open "Edit environment variables for your account", click **New**, and enter the name `ELEVENLABS_API_KEY` and your key as the value. Restart the app. **Never paste the key into a chat.**
+- **ElevenLabs:** use your own account. Windows: search for "Edit environment variables for your account", click **New**, and enter the name `ELEVENLABS_API_KEY` and your key as the value. Mac: open Terminal, run `touch ~/.zshrc && open -e ~/.zshrc`, add the line `export ELEVENLABS_API_KEY="your key"` and save. Then restart the app. **Never paste the key into a chat.**
 - **Your own music**, for example from Artlist: download the track and add the file to the chat.
 - **Sound effects** are only added when you ask for them.
 
@@ -51,16 +72,16 @@ Check that your plan covers client work before you publish.
 
 ## Update
 
-Download the zip again and run `install.cmd`. It keeps a copy of your older version.
+Download the zip again and run `install.cmd` (Mac: `install-mac.sh`). It keeps a copy of your older version.
 
 ## Something doesn't work?
 
 | Problem | Try this |
 |---|---|
-| The app doesn't know "mgd" | Run `install.cmd` again, restart the app and open a new chat |
+| The app doesn't know "mgd" | Run the installer again, restart the app and open a new chat |
 | "winget is missing" | Install **App Installer** from the Microsoft Store |
 | A program is "not found" | Restart the PC once |
-| After Effects isn't found | Tell the chat which version you have and where it is installed. The 2D scripts expect After Effects 2026 |
+| After Effects isn't found | Tell the chat which version you have and where it is installed. The newest version in the normal folder is found by itself |
 | Anything else | Copy the error into the chat |
 
 <details>
@@ -73,8 +94,8 @@ Download the zip again and run `install.cmd`. It keeps a copy of your older vers
 | `html-to-ae-video` | The engine for 3D |
 
 - The skills are copied to `.claude\skills` and `.agents\skills` in your user folder.
-- `easy-saas-film/kit/ae` holds the scripts of an earlier film. Its names, folder and length are set for each new project.
+- Three finished sample films with invented brands are inside. Every new video starts from one of them.
 - The timing and layout numbers were measured on professional videos. Those videos are not included.
-- Work by others: [three.js](https://github.com/mrdoob/three.js) (MIT) and the typeface [Inter](https://github.com/rsms/inter) (OFL).
+- Work by others: [three.js](https://github.com/mrdoob/three.js) (MIT) and the typefaces [Inter](https://github.com/rsms/inter) and [DM Sans](https://github.com/googlefonts/dm-fonts) (OFL).
 
 </details>

@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf8"><title>Film</title><style>@font-face{font-family:FilmInter;src:url(fonts/Inter-Regular.ttf);font-weight:400}@font-face{font-family:FilmInter;src:url(fonts/Inter-Medium.ttf);font-weight:500}@font-face{font-family:FilmInter;src:url(fonts/Inter-SemiBold.ttf);font-weight:600}@font-face{font-family:FilmInter;src:url(fonts/Inter-Bold.ttf);font-weight:700}</style><body><script src="kit/film.js"></script><script src="ae/lib.jsx"></script><script src="shim.js"></script><script src="ae/scenes.jsx"></script><script>
+var S={},LEN=TIMES.len,sc_=TIMES.scenes.map(function(s,i){return{id:s[0],from:s[1],draw:function(n,d){if(!S[s[0]])S[s[0]]=SCN[s[0]](d);return drawScene(S[s[0]],n)}}});
+F.film({len:LEN,font:"FilmInter,sans-serif",audio:"preview.wav",scenes:sc_});
+</script>

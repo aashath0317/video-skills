@@ -31,7 +31,7 @@ folder and follow it. After Effects, the browser and ffmpeg run outside the sand
 ## First, on any PC: what is here
 
 The skill is a folder, so it works on any PC and with any Claude account. What a PC can do depends on what is
-installed on it. Find out before anything else, with any Python 3.10 or newer (`python`, or `py -3` on Windows):
+installed on it. Find out before anything else, with any Python 3.10 or newer (`python`, or `py -3` on Windows, `python3` on a Mac):
 
 ```bash
 S="$HOME/.claude/skills/mgd/scripts"

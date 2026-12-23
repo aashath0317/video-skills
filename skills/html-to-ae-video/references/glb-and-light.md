@@ -4,7 +4,7 @@
 
 Export a function that receives the geometry helpers `G` and returns the list of objects. The film and the GLB files use the same meshes, so shapes cannot drift apart.
 
-- `G.roundedBox(w,h,d,r,{front})` cards, phones, envelopes, parcels. `front(p,n)` reshapes the front face, for example to raise a flap. Leave points with `n[2]<0.72` alone or a crack opens at the edge. `examples/nilo/make-glb.mjs` has the envelope.
+- `G.roundedBox(w,h,d,r,{front})` cards, phones, envelopes, parcels. `front(p,n)` reshapes the front face, for example to raise a flap. Leave points with `n[2]<0.72` alone or a crack opens at the edge. `examples/one-cell/make-glb.mjs` has the envelope.
 - `G.slab(w,h,d,corner,edge)` flat things with round corners: bank cards, phones, terminals. Add `image:'textures/card.png'` with colour `#ffffff` to put artwork on the front. To change what a screen shows, make two models with different images and swap them.
 - `G.lathe([[radius,y],...])` cups, bottles, coins, bulbs. List the outside from bottom to top, then the inside from top to bottom. Put points close together for a tighter corner.
 - `G.tube([[x,y,z],...],r)` handles, wires, rings. `G.sphere(r)`. `G.facets(triangles)` for folded paper, with `doubleSided:true`.

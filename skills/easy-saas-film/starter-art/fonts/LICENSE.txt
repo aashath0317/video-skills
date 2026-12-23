@@ -1,0 +1,4 @@
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+These four files are fixed weights made from the variable font (optical size 14).
+This font is licensed under the SIL Open Font License, Version 1.1: https://scripts.sil.org/OFL
+You may use, study, change and share it, also in commercial work. It may not be sold by itself, and this notice stays with it.

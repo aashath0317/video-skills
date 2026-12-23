@@ -1,4 +1,4 @@
-import {spawn} from 'node:child_process'
+import {spawn,spawnSync} from 'node:child_process'
 import {mkdtempSync,rmSync,existsSync,readFileSync,readdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve,dirname} from 'node:path'
@@ -14,7 +14,14 @@ export function run(cmd,a,opt={}){return new Promise((ok,no)=>{const c=spawn(cmd
 // real number of frames in a video: a render can stop early and still leave a playable file
 export async function frames(f){return existsSync(f)?Number((await run(process.env.FFPROBE_PATH||'ffprobe',['-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],{quiet:true,ok:true})).match(/^\s*(\d+)\s*$/m)?.[1]||0):0}
 export const FF=process.env.FFMPEG_PATH||'ffmpeg'
-export function adobe(){const r='C:/Program Files/Adobe',v=process.env.AE_PATH||readdirSync(r).filter(x=>/^Adobe After Effects/.test(x)&&existsSync(`${r}/${x}/Support Files/AfterFX.exe`)).sort().map(x=>`${r}/${x}/Support Files`).pop();if(!v)throw Error('After Effects not found. Set AE_PATH to its Support Files folder.');return v}
+export const MAC=process.platform==='darwin',RAW=MAC?'.mov':'.avi'
+// the After Effects folder: AE_PATH, or the newest one installed (Windows and Mac)
+export function adobe(){const r=MAC?'/Applications':'C:/Program Files/Adobe',tail=MAC?'':'/Support Files',exe=MAC?'aerender':'AfterFX.exe',v=process.env.AE_PATH||(existsSync(r)?readdirSync(r):[]).filter(x=>/^Adobe After Effects/.test(x)&&existsSync(`${r}/${x}${tail}/${exe}`)).sort().map(x=>`${r}/${x}${tail}`).pop();if(!v)throw Error('After Effects not found. Set AE_PATH to its folder.');return v}
+export const aerender=()=>join(adobe(),MAC?'aerender':'aerender.exe')
+// runs a script in After Effects. Windows: a second window (-m), the user's open project is not touched. Mac: there is one window only, so it must be closed first
+export function runAE(jsx){const d=adobe();if(!MAC){spawn(join(d,'AfterFX.exe'),['-m','-r',jsx],{detached:true,stdio:'ignore'}).unref();return}
+ const app=d+'/'+readdirSync(d).find(x=>/^Adobe After Effects.*\.app$/.test(x));if(spawnSync('pgrep',['-f',app+'/Contents/MacOS/']).status===0)throw Error('After Effects is open. Ask the user to save their work and quit After Effects, then run this again.')
+ const c=spawn('osascript',['-e','with timeout of 900 seconds','-e',`tell application "${app}" to DoScriptFile "${jsx}"`,'-e','end timeout'],{stdio:['ignore','ignore','pipe']});let e='';c.stderr.on('data',x=>e+=x);c.on('close',()=>{if(/-1743|not auth/i.test(e))console.error('macOS blocked it: allow this app to control After Effects in System Settings > Privacy & Security > Automation, then run this again.');else if(e&&!/-609|-128|connection is invalid/i.test(e))console.error(e.trim())});c.unref();c.stderr.unref?.()}
 // Blender: BLENDER_PATH, or the newest one in C:/Blender, D:/Blender ... or Program Files
 export function blender(){if(process.env.BLENDER_PATH)return process.env.BLENDER_PATH;const ver=x=>(x.match(/\d+/g)||[]).map(Number),dirs=[...'CDEFG'].map(d=>d+':/Blender').concat('C:/Program Files/Blender Foundation').filter(existsSync).flatMap(r=>readdirSync(r).map(x=>[x,`${r}/${x}/blender.exe`])).concat([['0','/Applications/Blender.app/Contents/MacOS/Blender'],['0','/usr/bin/blender']]).filter(x=>existsSync(x[1])).sort((a,b)=>{const [p,q]=[ver(a[0]),ver(b[0])];return p[0]-q[0]||p[1]-q[1]||(p[2]||0)-(q[2]||0)});if(!dirs.length)throw Error('Blender not found. Set BLENDER_PATH to blender.exe.');return dirs.pop()[1]}
 // Chrome sometimes drops when several run at once: try a job again before giving up

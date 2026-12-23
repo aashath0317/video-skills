@@ -57,7 +57,6 @@ A real track instead of music in code: `"music": "audio/music.mp3"` in `brief.js
 
 ## Product-interface films (glass panels, camera moves, cursor)
 
-`examples/ui-reveal/` is a complete 48-second film of this kind (Bybit, 2026-12-22): a scrubbed GSAP timeline, one camera travelling through one world, real backdrop blur, a hand-like cursor, and one object that keeps changing shape. Its parts are joined into `motion.js`. Any `.js` file in the project's `lib/` folder (such as `gsap.min.js`) is put into the page.
 
 - Read a glass panel's backdrop before drawing its shadow, or the panel looks dull.
 - Draw glow before the coloured shape. Adding light on top of orange turns it yellow.

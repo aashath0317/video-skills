@@ -1,6 +1,6 @@
 // lib.jsx: builds the film's look in After Effects with editable layers. Coordinates are the same 1280x720 space as the HTML film; times are frames.
 // Rule: never nest ?: without brackets (ExtendScript reads it wrongly).
-var BS=.3638;function TRK(s){return 0} // text baseline and extra tracking: a film can set its own (DM Sans: BS .341)
+var BS=.3638;function TRK(s){return 0} // text baseline and extra tracking: a film can set its own (DM Sans: BS .341, see examples/fydblock-ae)
 var FPS=25,LOG=[],FOLD=null,GB=3,FE=1.1;
 var CV={land:[.18,.76,.23,.93],launch:[.74,.05,.85,.21],travel:[.75,.08,.1,1],steep:[.86,-.05,0,.98],lin:[1/3,1/3,2/3,2/3]};
 function hex(c){if(typeof c!="string")return c;return[parseInt(c.substr(1,2),16)/255,parseInt(c.substr(3,2),16)/255,parseInt(c.substr(5,2),16)/255]}

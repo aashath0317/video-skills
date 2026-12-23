@@ -5,14 +5,13 @@
 import {existsSync,writeFileSync,readFileSync,statSync,mkdtempSync,mkdirSync,copyFileSync,renameSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {spawn} from 'node:child_process'
-import {SKILL,project,text,brief,args,flag,adobe,slash,run} from './common.mjs'
+import {SKILL,project,text,brief,args,flag,runAE,slash,run} from './common.mjs'
 const p=project(),b=brief(p),name=b.name||'film',aep=join(p,'ae',name+'.aep'),list=flag('list'),src=args[1]
 if(!existsSync(aep))throw Error('No After Effects project yet: '+aep)
 if(!list&&!(src&&existsSync(src)))throw Error('Give a change.jsx, or --list')
 // never change a file the user has open: their window would not see it, and their next save would undo it
 if(!list&&process.platform==='win32'){const t=await run('powershell',['-NoProfile','-Command','Get-Process AfterFX -ErrorAction SilentlyContinue | ForEach-Object { $_.MainWindowTitle }'],{quiet:true,ok:true});if(t.toLowerCase().includes(`\\${name}.aep`.toLowerCase())&&slash(t).toLowerCase().includes(slash(aep).toLowerCase()))throw Error(`${name}.aep is open in After Effects. Ask the user to save and close it, then run this again.`)}
-const dir=mkdtempSync(join(tmpdir(),'aeedit-')),jsx=join(dir,'edit.jsx'),out=join(dir,'log.txt'),tmp=join(p,'ae','.edit.aep');if(/\s/.test(jsx))throw Error('Temp folder has a space in its path; After Effects needs one without')
+const dir=mkdtempSync(join(/\s/.test(tmpdir())&&process.platform==='win32'?'C:/Users/Public':tmpdir(),'aeedit-')),jsx=join(dir,'edit.jsx'),out=join(dir,'log.txt'),tmp=join(p,'ae','.edit.aep');if(/\s/.test(jsx))throw Error('Temp folder has a space in its path; After Effects needs one without')
 rmSync(tmp,{force:true})
 const code=list?`LISTING=true;var want=${JSON.stringify(list===true?'':String(list))};for(var i=1;i<=P.numItems;i++){var c=P.item(i);if(!(c instanceof CompItem))continue;if(!want)log(c.name+"  ("+c.numLayers+" layers)");else if(c.name==want)for(var j=1;j<=c.numLayers;j++){var l=c.layer(j),tx=l.property("ADBE Text Properties");log(j+". "+l.name+"  ["+l.inPoint.toFixed(2)+" to "+l.outPoint.toFixed(2)+" s]"+(tx?"  text: "+tx.property("ADBE Text Document").value.text:""));}}`:text(src)
 const lib=text(join(SKILL,'assets/ae-lib.jsx')),cut=lib.indexOf('app.beginSuppressDialogs();');if(cut<0)throw Error('ae-lib.jsx has changed: its start-up part was not found')
@@ -43,8 +42,8 @@ app.endSuppressDialogs(false);
 if(MINE){try{app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);}catch(e4){}app.quit();}
 })();`
 writeFileSync(jsx,'\uFEFF'+js);writeFileSync(join(dir,'check.js'),js);await run(process.execPath,['--check',join(dir,'check.js')],{quiet:true})
-spawn(join(adobe(),'AfterFX.exe'),['-m','-r',jsx],{detached:true,stdio:'ignore'}).unref() // -m: its own window
-for(let i=0;!(existsSync(out)&&statSync(out).size);i++){await new Promise(r=>setTimeout(r,500));if(i>240)throw Error('After Effects gave no answer in 2 minutes. Look for a dialog on screen. The project was not changed.')}
+runAE(jsx)
+for(let i=0;!(existsSync(out)&&statSync(out).size);i++){await new Promise(r=>setTimeout(r,500));if(i>240)throw Error('After Effects gave no answer in 2 minutes. Look for a dialog on screen, and check that "Allow Scripts to Write Files" is on in its Scripting & Expressions settings. The project was not changed.')}
 await new Promise(r=>setTimeout(r,800));const [state,...lines]=readFileSync(out,'utf8').replace(/^\uFEFF/,'').split('\n');console.log(lines.join('\n'))
 if(state.trim()!=='OK'){rmSync(tmp,{force:true});throw Error('The change was not made; the project is as it was.')}
 if(!list){

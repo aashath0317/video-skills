@@ -15,7 +15,7 @@ Do these on the rendered frames, not on the code.
 - Cards ran off the frame after a pull-back. Check positions at the smallest camera scale.
 - A line stopped short of its label, or the label was too small to read in a moving shot (use 28 px or more there).
 - A tick appeared before the person had said yes. Read the states in order: does each come after its cause?
-- A big shape and a small icon that mean the same thing were in neighbouring scenes without touching: a full-width eyelid line, then a tiny closed eye in the corner. The user saw it at once. Let the big one BECOME the small one, moving across the cut.
+- A big shape and a small icon that mean the same thing were in neighbouring scenes without touching: a full-width eyelid line, then a tiny closed eye in the corner. The user saw it at once. Let the big one BECOME the small one, moving across the cut (`lashLine` in `examples/fydblock-ae`).
 - Two clocks disagreed: the title said 3:00 am, the label 02:38. Everything on screen that tells the same fact must agree when it appears.
 - A title jumped 3 px between two scenes that share a picture. Measure its edges on the last and first frame.
 - The carrier stopped at the cut. Give it one move written in film frames (`abs`) and call it from both scenes.

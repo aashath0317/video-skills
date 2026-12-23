@@ -1,0 +1,19 @@
+// node ae/make.mjs [--replace]   ae/scenes.jsx -> ae/<name>.aep. Run it in the project folder.
+import fs from"node:fs";import path from"node:path";import os from"node:os";import{spawnSync}from"node:child_process";import{runScript,MAC,slash}from"./ae.mjs";import{AEP,MASTER}from"./film.mjs";
+const root=slash(path.resolve("."))+"/",rd=f=>fs.readFileSync(f,"utf8"),has=fs.existsSync,aep=root+AEP,mark="ae/.built";
+if(has(aep)&&!process.argv.includes("--replace")&&!(has(mark)&&+rd(mark)===Math.round(fs.statSync(aep).mtimeMs)))throw Error("The project was changed since it was built. It may hold the user's edits: ask first.");
+// the typeface must be installed, or After Effects puts in another one without a word
+const dirs=MAC?[os.homedir()+"/Library/Fonts","/Library/Fonts","/System/Library/Fonts"]:[process.env.LOCALAPPDATA+"/Microsoft/Windows/Fonts","C:/Windows/Fonts"],there=dirs.filter(has).flatMap(d=>fs.readdirSync(d)).map(f=>f.toLowerCase());
+for(const f of has("fonts")?fs.readdirSync("fonts").filter(f=>/\.(ttf|otf)$/i.test(f)):[])if(!there.includes(f.toLowerCase())&&!(/^inter-/i.test(f)&&there.some(x=>/^inter-variablefont/.test(x)))){if(!MAC)throw Error(`The font ${f} is not installed. Ask the user to right-click the files in the project's fonts folder and choose Install, then run this again.`);fs.mkdirSync(dirs[0],{recursive:true});fs.copyFileSync("fonts/"+f,dirs[0]+"/"+f);console.log("installed font",f)}
+const lufs=f=>+spawnSync("ffmpeg",["-hide_banner","-nostats","-i",f,"-af","ebur128","-f","null","-"],{encoding:"utf8"}).stderr.match(/I:\s+(-?[\d.]+) LUFS/g).at(-1).match(/-?[\d.]+/)[0];
+let audio=[],up=0;if(has("stems/cues.json")){const mix=JSON.parse(rd("mix.json")),raw=mix.out.replace(/\.\w+$/,"_mix.wav");if(has(mix.out)&&has(raw))up=lufs(mix.out)-lufs(raw);const q=JSON.parse(rd("stems/cues.json")),line=has("script.json")?JSON.parse(rd("script.json")):[];
+ audio=[...(q.voice||[]).map((v,i)=>({file:v.file,at:v.at,gain:(v.gain||0)+up,name:`Voice ${i+1}${line[i]?": "+line[i]:""}`})),...(has("stems/music_ducked.wav")?[{file:"stems/music_ducked.wav",at:0,gain:up,name:"Music (already lowered under the voice)"}]:[]),...(q.fx||[]).map(x=>({file:x.file,at:x.at,gain:x.gain+up,name:"Effect: "+path.basename(x.file,".wav")}))]}
+else console.log("no stems/cues.json: built without sound (node kit/mix.mjs mix.json --stems stems)");
+const dir=fs.mkdtempSync(path.join(!MAC&&/\s/.test(os.tmpdir())?"C:/Users/Public":os.tmpdir(),"aefilm-")),jsx=slash(path.join(dir,"build.jsx")),s=x=>JSON.stringify(x).replace(/[^\x20-\x7e]/g,q=>"\\u"+q.charCodeAt(0).toString(16).padStart(4,"0"));
+fs.writeFileSync(jsx,`(function(){app.beginSuppressDialogs();if(app.project&&(app.project.numItems>0||app.project.file))return;app.newProject();app.project.bitsPerChannel=16;var ROOT=${s(root)},MASTER=${s(MASTER)},AUDIO=${s(audio)};
+${["lib","extra","scenes","main"].map(f=>rd(`ae/${f}.jsx`)).join("\n")}\nvar M=null,err="ok";try{M=main()}catch(e){err="FAILED "+e.toString()+" line "+e.line}
+if(!M)M=app.project.items.addComp("LOG",16,16,1,1,25);M.comment="LOGSTART "+err+" | "+LOG.join(" ; ")+" LOGEND";app.project.save(File(${s(aep)}));app.endSuppressDialogs(false);app.quit()})();`);
+const t0=Date.now(),was=has(aep)?fs.statSync(aep).mtimeMs:0;runScript(jsx);
+for(;;){await new Promise(r=>setTimeout(r,700));if(has(aep)&&fs.statSync(aep).mtimeMs!==was&&fs.statSync(aep).size)break;if(Date.now()-t0>400000)throw Error("After Effects did not save in 400 s. Look for a question on its screen.")}
+await new Promise(r=>setTimeout(r,2000));fs.writeFileSync(mark,String(Math.round(fs.statSync(aep).mtimeMs)));const log=fs.readFileSync(aep).toString("latin1").replace(/\0/g,"").match(/LOGSTART.{0,6000}?LOGEND/s)?.[0]??"no log";
+console.log(log,`| ${((Date.now()-t0)/1000).toFixed(0)} s`);if(/FAILED| @\d+/.test(log)){console.error("Some layers failed: fix scenes.js or ae/scenes.jsx and build again.");process.exit(1)}process.exit(0);

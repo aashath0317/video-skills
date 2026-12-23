@@ -1,5 +1,7 @@
 VIDEO SKILLS FOR CLAUDE CODE AND CHATGPT
 
+WINDOWS (Mac: see below)
+
 1. Unzip everything (right-click the zip, "Extract All").
 2. Double-click  install.cmd            (copies the skills)
 3. Double-click  install-programs.cmd   (free programs the skills use, once per PC)
@@ -7,10 +9,18 @@ VIDEO SKILLS FOR CLAUDE CODE AND CHATGPT
 4. Install Google Chrome and Adobe After Effects if you do not have them.
 5. Restart Claude or ChatGPT, open a NEW chat and say:
 
-      Set up mgd on this PC
+      Set up mgd on this computer
 
 6. Then ask for a video:   Make a 2D video for <your product>
 
 For a voice you need your own ElevenLabs key. In Windows search open
 "Edit environment variables for your account", click New,
 name ELEVENLABS_API_KEY, value: your key. Never paste the key into a chat.
+
+MAC
+
+1. Unzip the download. Install Homebrew from https://brew.sh if you do not have it.
+2. Open Terminal, type  bash  and a space, drag  install-mac.sh  into the window, press Return.
+3. Then steps 4 to 6 above. Quit After Effects before Claude builds a project.
+
+BEST QUALITY: use the strongest model with high effort, and a new chat for each video.
