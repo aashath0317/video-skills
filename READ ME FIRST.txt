@@ -1,23 +1,16 @@
-VIDEO SKILLS FOR CLAUDE CODE
+VIDEO SKILLS FOR CLAUDE CODE AND CHATGPT
 
-1. Copy the zip to the laptop. Right-click it and choose "Extract All".
-2. Open the unzipped folder and double-click  install.cmd
-   (If Windows shows a blue warning: More info, then Run anyway.)
-3. Install the programs the skills use. Open PowerShell and run these one by one:
-
-      winget install --id OpenJS.NodeJS.LTS -e
-      winget install --id Python.Python.3.12 -e
-      winget install --id Gyan.FFmpeg -e
-
-   You also need Google Chrome, Adobe After Effects and the Claude app.
-4. Add your ElevenLabs key (for the voice): in Windows search open
-   "Edit environment variables for your account", click New,
-   name  ELEVENLABS_API_KEY , value: your key. Never paste the key into a chat.
-5. Close and reopen Claude, start a NEW Claude Code session and say:
+1. Unzip everything (right-click the zip, "Extract All").
+2. Double-click  install.cmd            (copies the skills)
+3. Double-click  install-programs.cmd   (free programs the skills use, once per PC)
+   Blue Windows warning? Click "More info", then "Run anyway".
+4. Install Google Chrome and Adobe After Effects if you do not have them.
+5. Restart Claude or ChatGPT, open a NEW chat and say:
 
       Set up mgd on this PC
 
-6. Then ask for a video, for example:  Make a 2D video for <product>
+6. Then ask for a video:   Make a 2D video for <your product>
 
-To update later: get the newest zip and do steps 1 and 2 again.
-Your older copy is kept in .claude\skills-old-<number>.
+For a voice you need your own ElevenLabs key. In Windows search open
+"Edit environment variables for your account", click New,
+name ELEVENLABS_API_KEY, value: your key. Never paste the key into a chat.

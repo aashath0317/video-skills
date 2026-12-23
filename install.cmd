@@ -1,27 +1,25 @@
 @echo off
 setlocal
 set "SRC=%~dp0skills"
-set "DST=%USERPROFILE%\.claude\skills"
+set "OLD=%USERPROFILE%\video-skills-old-%RANDOM%"
 if not exist "%SRC%\mgd\SKILL.md" (
   echo Please unzip the whole file first, then double-click install.cmd in the unzipped folder.
   if not "%1"=="/q" pause
   exit /b 1
 )
-set "OLD=%USERPROFILE%\.claude\skills-old-%RANDOM%"
-for %%S in (mgd easy-saas-film html-to-ae-video) do (
-  if exist "%DST%\%%S\" (
-    echo Keeping your older %%S in "%OLD%"
-    robocopy "%DST%\%%S" "%OLD%\%%S" /E /NFL /NDL /NJH /NJS /NP >nul
-  )
-  robocopy "%SRC%\%%S" "%DST%\%%S" /E /NFL /NDL /NJH /NJS /NP >nul
+for %%D in (.claude .agents) do for %%S in (mgd easy-saas-film html-to-ae-video) do (
+  if exist "%USERPROFILE%\%%D\skills\%%S\" robocopy "%USERPROFILE%\%%D\skills\%%S" "%OLD%\%%D\%%S" /E /NFL /NDL /NJH /NJS /NP >nul
+  robocopy "%SRC%\%%S" "%USERPROFILE%\%%D\skills\%%S" /E /NFL /NDL /NJH /NJS /NP >nul
   if errorlevel 8 (
-    echo Could not copy %%S. Close Claude and try again.
+    echo Could not copy %%S. Close Claude and ChatGPT, then try again.
     if not "%1"=="/q" pause
     exit /b 1
   )
-  echo Installed %%S
 )
+echo Installed for Claude Code:              %USERPROFILE%\.claude\skills
+echo Installed for ChatGPT app and Codex:    %USERPROFILE%\.agents\skills
+if exist "%OLD%\" echo Your older copy is kept in:              %OLD%
 echo.
-echo Done. Open a NEW Claude Code session and say:  Set up mgd on this PC
+echo Next: double-click install-programs.cmd (only needed once per PC).
 if not "%1"=="/q" pause
 exit /b 0
