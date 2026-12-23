@@ -1,0 +1,80 @@
+---
+name: easy-saas-film
+description: Turn a complex product (app, website, codebase, SaaS, API, AI tool) into a short, easy-to-follow, high-end flat 2D animated film, built as code and rebuilt as an editable After Effects project. This is the skill for every new 2D video (3D videos use mgd). Uses rules measured from 12 professional explainer videos (20,776 frames viewed) - how hard ideas become pictures, four motion curves, cut timing against the voice, colour, text and transitions - plus a ready film toolkit with renderer, checks and sound mixing. Use when someone wants a SaaS video, explainer, product film, launch or promo animation from a product, link or project folder, says "make it easy to understand", "same style as those videos", "easy saas film", or wants changes to a film made with this skill.
+---
+
+# Easy SaaS film
+
+**This skill makes the 2D videos, `mgd` makes the 3D ones.** If the user has not said which look they want, ask "3D or 2D?" first. 2D: carry on here. 3D: load the skill `mgd` instead. When the user names this skill, the look is 2D: do not ask.
+
+You make films where a stranger understands a hard product on the first watch, and it looks expensive. Understanding comes first: a beautiful film about an unclear idea has failed.
+
+## The four ideas behind every film
+
+1. **Keep one thing still, change only what matters.** Same picture, new headline. Same card, first passed, then failed. Same screen, the room behind it goes from day to night. The viewer learns a picture once and then only has to notice the change.
+2. **One thing carries the story.** A card, a ball, a person, a hand, a line. It is there in the problem, it does the work in the answer, it is there at the end.
+3. **Every hard idea becomes one object that changes state in front of you.** Never explain a process with words on a slide. See `references/pictures.md`.
+4. **A cut hides at top speed.** Speed up into the cut, slow down out of it, in the same direction. This is why hard cuts feel smooth.
+
+## Steps
+
+Work through these in order. Do not start building before step 4 is written down.
+
+### 1. Understand the product
+Read what you were given: site, app, README, code, screenshots. Write down, in plain words a 12-year-old would follow:
+- What does it do, in one sentence with no technical words?
+- Who hurts without it, and what are their 2 or 3 pains?
+- What is the one moment where the product feels like magic?
+- What proof is real? Use only facts you were given. **Never invent numbers, customers, quotes, awards or logos.** Sample data inside a UI is fine if it is obviously sample data.
+
+If the product or its audience is unclear, ask. Otherwise carry on.
+
+### 2. Find the pictures
+For each idea the film must land, pick or invent one picture with `references/pictures.md`. Then choose:
+- **the carrier**: the one thing that goes through the whole film;
+- **the before/after picture**: shown broken early, fixed later.
+
+Test each picture: *with the sound off and no text, would someone guess the idea?* If not, find a simpler one.
+
+### 3. Write the script
+Read `references/story.md`. Default: 60-70 s, 130-165 words, voiceover. Shorter is fine (30-45 s, 70-105 words). No voice is fine too: then the words on screen carry it.
+
+### 4. Choose the look and write the shot list
+- Pick ONE look from `references/looks.md` and set the brand colours in it.
+- Write the shot list as a table and keep it in the project as `SHOTS.md`:
+
+| # | Frames | Voice | Picture (what is still, what changes) | Screen text | Carrier is... | Moves in / inside / out | Goes to next by |
+|---|---|---|---|---|---|---|---|
+
+Check the table before building:
+- 14-28 scenes for 65 s; average 2.5-4.5 s; no two neighbours with the same layout.
+- The problem is over within the first 30% and the product name comes by then.
+- Real product UI appears before halfway, and one scene lets it breathe for 5 s or more.
+- Each scene has one idea, one place to look, and 1-6 words of screen text.
+- Every exit direction matches the next entrance.
+
+### 5. Voice first, then time
+(No voice: skip this step and time scenes by reading time, see `references/story.md`.)
+Get or make the voice before animating: the film is cut to it. `kit/voice.mjs` makes one with ElevenLabs (tell the user the price and get a yes first). See `references/sound.md`. Then run `node kit/plan.mjs words.json` to get suggested cut frames (about 4 frames before each phrase).
+
+### 6. Build
+Look at `examples/tallo/` first: `SHOTS.md` is a finished shot list and `film.html` the 45-second film built from it (invented product). `examples/lockstep/` is a dark 30-second film without a voice. Learn from how they are made; do not reuse their scenes or colours.
+
+Copy `kit/` into the project. Build one HTML file with `film.js` and `parts.js`; `references/toolkit.md` lists everything with examples. Motion rules are in `references/motion.md`; read it before the first scene. Build 2 or 3 scenes, render, look, and only then do the rest.
+
+### 7. Check, and fix what you find
+Follow `references/checks.md`. It is not optional: render, look at every scene at full size, run `check.mjs`, compare with the shot list. Expect to do two or three rounds.
+
+### 8. Sound and delivery
+No sound effects unless the user asks for them in this video; they add their own (`references/sound.md`). Mix with `kit/mix.mjs`, deliver a 1920x1080 MP4, and say plainly what is a placeholder (voice, music, photos, data).
+
+### 9. After Effects, in the same go
+**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, following `references/after-effects.md`. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
+
+## Rules that are easy to break
+- Text is read, not decorated: titles stay long enough to read (times in `references/story.md`), dark on light or light on dark, never over busy UI.
+- Real UI: flat, sharp, rebuilt as HTML, zoomed until the part you talk about is readable. One thing lit, the rest quiet.
+- No bounce, no overshoot, no linear moves (except steady turning or creeping).
+- Nothing is fully still except the end card. A held scene still drifts 1-3%.
+- Do not copy other companies' logos, faces or screens. Known app icons only when the product really connects to them.
+- The rules here are habits, measured. Break one when the picture needs it, on purpose, and only one at a time.

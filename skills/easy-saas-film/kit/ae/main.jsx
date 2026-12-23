@@ -1,0 +1,8 @@
+var T00=new Date().getTime();function step(here,n){return;var c=null,i;for(i=1;i<=app.project.numItems;i++)if(app.project.item(i).name=='PROGRESS')c=app.project.item(i);if(!c){c=app.project.items.addComp('PROGRESS',16,16,1,1,25)}c.comment='STEP '+n+' at '+Math.round((new Date().getTime()-T00)/1000)+'s | '+LOG.join(' ; ')+' END';app.project.save(File(here+'progress.aep'))}
+function main(here){var P=app.project;step(here,'start');FOLD=P.items.addFolder("Parts");var SC=P.items.addFolder("Scenes"),T=eval("("+rd(here+"timing.js")+")"),i,X,l;common();step(here,'common');
+ var F={month:s1,nine:s2,missing:s3,twelve:s4,meet:s5,connect:s6,match:s7,why:s8,ask:s9,approve:s10,one:s11,checked:s12,end:s13};
+ var M=P.items.addComp("TALLO - MASTER",1920,1080,1,T.len/FPS,FPS);
+ for(i=0;i<T.scenes.length;i++){var s=T.scenes[i];try{X=F[s.id](s.len,T.click);X.c.parentFolder=SC;l=M.layers.add(X.c);l.startTime=s.start/FPS;l.name=X.c.name;l.moveToEnd()}catch(e){LOG.push(s.id+": "+e.toString()+" @"+e.line)}step(here,s.id)}
+ var A=P.items.addFolder("Sound"),cache={};for(i=0;i<T.audio.length;i++){var a=T.audio[i];try{if(!cache[a.file]){cache[a.file]=P.importFile(new ImportOptions(File(a.file)));cache[a.file].parentFolder=A}l=M.layers.add(cache[a.file]);l.startTime=a.at/FPS;l.name=a.name;l.property("ADBE Audio Group").property("ADBE Audio Levels").setValue([a.gain||0,a.gain||0]);l.moveToEnd()}catch(e){LOG.push("audio "+a.name+": "+e.toString())}}
+ LOG.push("layers in master "+M.numLayers+", items "+P.numItems);M.openInViewer()}
+function rd(p){var f=File(p);f.encoding="UTF-8";f.open("r");var s=f.read();f.close();return s}

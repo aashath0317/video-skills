@@ -1,0 +1,37 @@
+import {spawn} from 'node:child_process'
+import {mkdtempSync,rmSync,existsSync,readFileSync,readdirSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,resolve,dirname} from 'node:path'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import {once} from 'node:events'
+export const SKILL=resolve(dirname(fileURLToPath(import.meta.url)),'..')
+export const args=process.argv.slice(2).filter(a=>!a.startsWith('--')),flag=(n,d)=>{const a=process.argv.find(x=>x===`--${n}`||x.startsWith(`--${n}=`));return a?(a.includes('=')?a.slice(n.length+3):true):d}
+export const project=()=>{const p=resolve(args[0]||'.');if(!existsSync(join(p,'brief.json')))throw Error('Give a project folder that has brief.json: '+p);return p}
+export const text=f=>readFileSync(f,'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n')
+export const brief=p=>({width:1920,height:1080,fps:60,duration:12.5,...JSON.parse(text(join(p,'brief.json')))})
+export const slash=p=>p.replace(/\\/g,'/')
+export function run(cmd,a,opt={}){return new Promise((ok,no)=>{const c=spawn(cmd,a,{stdio:opt.quiet?['ignore','pipe','pipe']:'inherit',...opt});let o='';c.stdout?.on('data',d=>o+=d);c.stderr?.on('data',d=>o+=d);c.on('error',no);c.on('close',code=>code&&!opt.ok?no(Error(`${cmd} failed (${code})\n${o.slice(-1500)}`)):ok(o))})}
+// real number of frames in a video: a render can stop early and still leave a playable file
+export async function frames(f){return existsSync(f)?Number((await run(process.env.FFPROBE_PATH||'ffprobe',['-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],{quiet:true,ok:true})).match(/^\s*(\d+)\s*$/m)?.[1]||0):0}
+export const FF=process.env.FFMPEG_PATH||'ffmpeg'
+export function adobe(){const r='C:/Program Files/Adobe',v=process.env.AE_PATH||readdirSync(r).filter(x=>/^Adobe After Effects/.test(x)&&existsSync(`${r}/${x}/Support Files/AfterFX.exe`)).sort().map(x=>`${r}/${x}/Support Files`).pop();if(!v)throw Error('After Effects not found. Set AE_PATH to its Support Files folder.');return v}
+// Blender: BLENDER_PATH, or the newest one in C:/Blender, D:/Blender ... or Program Files
+export function blender(){if(process.env.BLENDER_PATH)return process.env.BLENDER_PATH;const ver=x=>(x.match(/\d+/g)||[]).map(Number),dirs=[...'CDEFG'].map(d=>d+':/Blender').concat('C:/Program Files/Blender Foundation').filter(existsSync).flatMap(r=>readdirSync(r).map(x=>[x,`${r}/${x}/blender.exe`])).concat([['0','/Applications/Blender.app/Contents/MacOS/Blender'],['0','/usr/bin/blender']]).filter(x=>existsSync(x[1])).sort((a,b)=>{const [p,q]=[ver(a[0]),ver(b[0])];return p[0]-q[0]||p[1]-q[1]||(p[2]||0)-(q[2]||0)});if(!dirs.length)throw Error('Blender not found. Set BLENDER_PATH to blender.exe.');return dirs.pop()[1]}
+// Chrome sometimes drops when several run at once: try a job again before giving up
+export async function retry(job,times=3){for(let i=1;;i++)try{return await job()}catch(e){if(i>=times||!/Chrome/.test(e.message))throw e;console.log('Chrome dropped, trying again');await new Promise(r=>setTimeout(r,800*i))}}
+// opens a page in headless Chrome and gives back an evaluate function
+export async function chrome(html,query=''){
+ const exe=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome'].find(p=>p&&existsSync(p));if(!exe)throw Error('Chrome not found. Set CHROME_PATH.')
+ const dir=mkdtempSync(join(tmpdir(),'film-')),br=spawn(exe,['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']})
+ const ws=await new Promise((ok,no)=>{let b='';br.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)ok(m[0])});br.on('exit',()=>no(Error('Chrome exited\n'+b)))})
+ const s=new WebSocket(ws);await once(s,'open');let id=0;const w=new Map();s.onmessage=e=>{const m=JSON.parse(e.data);w.get(m.id)?.(m);w.delete(m.id)}
+ let gone=false;s.onclose=()=>{gone=true;for(const f of w.values())f({error:{message:'Chrome closed unexpectedly'}});w.clear()}
+ const send=(method,params={},sessionId)=>new Promise((ok,no)=>{if(gone)return no(Error('Chrome closed unexpectedly'));const n=++id;w.set(n,m=>m.error?no(Error(m.error.message)):ok(m.result));s.send(JSON.stringify({id:n,method,params,sessionId}))})
+ const close=async()=>{try{await send('Browser.close')}catch{}await new Promise(r=>setTimeout(r,500));try{rmSync(dir,{recursive:true,force:true,maxRetries:5})}catch{}}
+ try{
+  const {targetId}=await send('Target.createTarget',{url:pathToFileURL(html).href+query}),{sessionId}=await send('Target.attachToTarget',{targetId,flatten:true})
+  const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true},sessionId);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+  for(let i=0;;i++){if(await ev('window.ready===true'))break;const e=await ev('window.filmError||""');if(e)throw Error('Film error: '+e);if(i>150)throw Error('Film did not become ready');await new Promise(r=>setTimeout(r,150))}
+  return {ev,close}
+ }catch(e){await close();throw e}
+}

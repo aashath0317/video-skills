@@ -1,0 +1,8 @@
+// node sheet.mjs FRAMES_DIR out.jpg [--every 12] [--cols 6] [--w 320] [--step 1 = the --step used in render, so labels show film frames] | [--cuts film-info.json]   numbered contact sheet (needs ffmpeg)
+import{execFileSync}from"node:child_process";import fs from"node:fs";import path from"node:path";import os from"node:os";
+const a=process.argv.slice(2),opt=(k,d)=>{const i=a.indexOf("--"+k);return i<0?d:a[i+1]};const[dir,out]=a,cols=+opt("cols",6),w=+opt("w",320),step=+opt("step",1),all=fs.readdirSync(dir).filter(f=>f.endsWith(".jpg")).sort();
+let N;if(a.includes("--cuts")){const s=JSON.parse(fs.readFileSync(opt("cuts"),"utf8")).scenes.slice(1);N=s.flatMap(x=>[-6,-2,-1,0,1,6].map(d=>x.from+d)).filter(n=>n>=0&&n<all.length)}else{const e=+opt("every",12);N=all.map((_,i)=>i).filter(i=>i%e==0)}
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"sheet-"));N.forEach((n,i)=>fs.copyFileSync(path.join(dir,all[n]),path.join(tmp,String(i).padStart(4,"0")+".jpg")));
+const font=["C:/Windows/Fonts/arialbd.ttf","/System/Library/Fonts/Supplemental/Arial Bold.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"].find(fs.existsSync);if(font)fs.copyFileSync(font,path.join(tmp,"f.ttf"));
+const lab=font?N.map((n,i)=>`drawtext=fontfile=f.ttf:text='${n*step}':fontsize=15:fontcolor=yellow:x=4:y=h-17:enable='eq(n,${i})'`).join(","):"null";fs.writeFileSync(path.join(tmp,"g.txt"),`scale=${w}:-2,pad=iw:ih+20:0:0:color=black,${lab},tile=${cols}x${Math.ceil(N.length/cols)}:padding=3:color=gray`);
+execFileSync("ffmpeg",["-v","error","-y","-framerate","25","-i","%04d.jpg","-/filter_complex","g.txt","-frames:v","1","-q:v","3",path.resolve(out)],{cwd:tmp,stdio:"inherit"});fs.rmSync(tmp,{recursive:true,force:true});console.log(`${N.length} frames -> ${out}`);

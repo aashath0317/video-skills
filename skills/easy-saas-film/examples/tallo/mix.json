@@ -1,0 +1,110 @@
+{
+ "video": "film_silent.mp4",
+ "out": "Tallo-test-film.mp4",
+ "len": 1122,
+ "voice": [
+  {
+   "file": "audio/l01.wav",
+   "at": 7.46
+  },
+  {
+   "file": "audio/l02.wav",
+   "at": 59.09
+  },
+  {
+   "file": "audio/l03.wav",
+   "at": 135.07
+  },
+  {
+   "file": "audio/l04.wav",
+   "at": 178.33
+  },
+  {
+   "file": "audio/l05.wav",
+   "at": 227.5
+  },
+  {
+   "file": "audio/l06.wav",
+   "at": 311.32
+  },
+  {
+   "file": "audio/l07.wav",
+   "at": 329.37
+  },
+  {
+   "file": "audio/l08.wav",
+   "at": 395.71
+  },
+  {
+   "file": "audio/l09.wav",
+   "at": 493.87
+  },
+  {
+   "file": "audio/l10.wav",
+   "at": 606.08
+  },
+  {
+   "file": "audio/l11.wav",
+   "at": 692.38
+  },
+  {
+   "file": "audio/l12.wav",
+   "at": 748.09
+  },
+  {
+   "file": "audio/l13.wav",
+   "at": 797.25
+  },
+  {
+   "file": "audio/l14.wav",
+   "at": 853.5
+  },
+  {
+   "file": "audio/l15.wav",
+   "at": 958.87
+  }
+ ],
+ "music": {
+  "file": "audio/music.wav",
+  "gain": -3,
+  "duck": 5,
+  "gaps": [
+   [
+    299,
+    310
+   ]
+  ]
+ },
+ "fx": [
+  {
+   "file": "audio/whoosh.wav",
+   "at": 304,
+   "gain": -15
+  },
+  {
+   "file": "audio/whoosh.wav",
+   "at": 601,
+   "gain": -15
+  },
+  {
+   "file": "audio/whoosh.wav",
+   "at": 742,
+   "gain": -18
+  },
+  {
+   "file": "audio/click.wav",
+   "at": 770,
+   "gain": -9
+  },
+  {
+   "file": "audio/chime.wav",
+   "at": 774,
+   "gain": -17
+  },
+  {
+   "file": "audio/chime.wav",
+   "at": 726,
+   "gain": -21
+  }
+ ]
+}

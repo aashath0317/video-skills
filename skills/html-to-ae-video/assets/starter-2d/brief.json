@@ -1,0 +1,16 @@
+{
+  "look": "2d",
+  "name": "film",
+  "title": "Starter film, flat 2D",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 4,
+  "colours": {
+    "paper": "#eaf1fd",
+    "ink": "#1b1c21",
+    "accent": "#1a62ee",
+    "white": "#ffffff",
+    "sun": "#fbbc04"
+  }
+}
