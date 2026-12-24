@@ -1,7 +1,9 @@
-// node new.mjs <project folder> [--style=ui | --style=art]   starts a 2D film from a finished, approved sample film whose scenes you replace
+// node new.mjs <project folder> [--style=ui | --style=art | --style=combined]   starts a 2D film from a finished, approved sample film whose scenes you replace
 //   ui  (starter/):     light, product screens, tables, cards, people; scenes are data in scenes.js
+//   combined (starter/ + starter-3d/): the ui film with real 3D objects in the few scenes that need them; objects in models.mjs
 //   art (starter-art/): dark, illustrated story with drawn objects, characters and tools; scenes are code in ae/scenes.jsx
 import fs from"node:fs";import path from"node:path";import{fileURLToPath}from"node:url";
-const here=path.dirname(fileURLToPath(import.meta.url)),a=process.argv.slice(2),to=a.find(x=>!x.startsWith("--")),art=a.includes("--style=art"),from=art?path.join(here,"../starter-art"):here;if(!to)throw Error("Give a project folder");if(fs.existsSync(path.join(to,"film.html")))throw Error("There is already a film in "+to);
+const here=path.dirname(fileURLToPath(import.meta.url)),a=process.argv.slice(2),to=a.find(x=>!x.startsWith("--")),art=a.includes("--style=art"),mixed=a.includes("--style=combined"),from=art?path.join(here,"../starter-art"):here;if(!to)throw Error("Give a project folder");if(fs.existsSync(path.join(to,"film.html")))throw Error("There is already a film in "+to);
 fs.mkdirSync(to,{recursive:true});for(const f of art?["film.html","shim.js","fonts","ae"]:["film.html","draw.js","scenes.js","fonts","ae"])fs.cpSync(path.join(from,f),path.join(to,f),{recursive:true});fs.cpSync(path.join(here,"../kit"),path.join(to,"kit"),{recursive:true,filter:s=>path.basename(s)!=="ae"});
-console.log(`started ${path.resolve(to)}\nNow: replace the scenes in ${art?"ae/scenes.jsx (keep the helpers at the top)":"scenes.js (keep the part above \"scenes\")"}, then node kit/render.mjs film.html frames --scale 1.5`);
+if(mixed){for(const f of["film.html","scenes.js","view3d.js","models.mjs","light.json","make3d.mjs"])fs.copyFileSync(path.join(here,"../starter-3d",f),path.join(to,f));fs.copyFileSync(path.join(here,"../starter-3d/view3d.jsx"),path.join(to,"ae/view3d.jsx"))}
+console.log(`started ${path.resolve(to)}\nNow: replace the scenes in ${art?"ae/scenes.jsx (keep the helpers at the top)":"scenes.js (keep the part above \"scenes\")"}, ${mixed?"change the objects in models.mjs, run node make3d.mjs, ":""}then node kit/render.mjs film.html frames --scale 1.5`);

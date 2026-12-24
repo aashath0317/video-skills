@@ -8,6 +8,8 @@
 | Scenes | data in `scenes.js` | code in `ae/scenes.jsx` (plain old JavaScript: `var` and `function` only, no arrow functions, brackets round a nested `? :`) |
 | Browser side | `draw.js` | `shim.js` |
 | Typeface | DM Sans | Inter |
+`--style=combined` is the `ui` film with real 3D objects in four scenes: `combined.md`.
+
 Read the sample's scenes before writing your own: they show how a face, a sheet, a cursor, a pencil, a car or a phone is built.
 
 ## Order

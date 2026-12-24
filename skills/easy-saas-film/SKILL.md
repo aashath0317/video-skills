@@ -1,11 +1,11 @@
 ---
 name: easy-saas-film
-description: Turn a complex product (app, website, codebase, SaaS, API, AI tool) into a short, easy-to-follow, high-end flat 2D animated film, built as code and rebuilt as an editable After Effects project. This is the skill for every new 2D video (3D videos use mgd). Uses rules measured from 12 professional explainer videos (20,776 frames viewed) - how hard ideas become pictures, four motion curves, cut timing against the voice, colour, text and transitions - plus a ready film toolkit with renderer, checks and sound mixing. Use when someone wants a SaaS video, explainer, product film, launch or promo animation from a product, link or project folder, says "make it easy to understand", "same style as those videos", "easy saas film", or wants changes to a film made with this skill.
+description: Turn a complex product (app, website, codebase, SaaS, API, AI tool) into a short, easy-to-follow, high-end animated film, flat 2D or Combined (2D story with real 3D objects only where they are needed), built as code and rebuilt as an editable After Effects project. This is the skill for every new 2D and every combined 2D and 3D video (full 3D videos use mgd). Uses rules measured from 12 professional explainer videos (20,776 frames viewed) - how hard ideas become pictures, four motion curves, cut timing against the voice, colour, text and transitions - plus a ready film toolkit with renderer, checks and sound mixing. Use when someone wants a SaaS video, explainer, product film, launch or promo animation from a product, link or project folder, says "make it easy to understand", "same style as those videos", "easy saas film", or wants changes to a film made with this skill.
 ---
 
 # Easy SaaS film
 
-**This skill makes the 2D videos, `mgd` makes the 3D ones.** If the user has not said which look they want, ask "3D or 2D?" first. 2D: carry on here. 3D: load the skill `mgd` instead. When the user names this skill, the look is 2D: do not ask.
+**This skill makes the 2D and the Combined videos, `mgd` makes the 3D ones.** If the user has not said which look they want, ask "2D, 3D or Combined?" first. 2D: carry on here. **Combined (2D storytelling, 3D only where it is needed): carry on here and read `references/combined.md`** before the shot list. 3D: load the skill `mgd` instead. When the user names this skill and says nothing about 3D, the look is 2D: do not ask.
 
 You make films where a stranger understands a hard product on the first watch, and it looks expensive. Understanding comes first: a beautiful film about an unclear idea has failed.
 
@@ -60,7 +60,7 @@ Check the table before building:
 Get or make the voice before animating: the film is cut to it. Make it through the user's **connected ElevenLabs account** (its tools, no key), then `kit/take.mjs` cuts it into lines; tell the user the price and get a yes first. See `references/sound.md`. Then run `node kit/plan.mjs words.json` to get suggested cut frames (about 4 frames before each phrase).
 
 ### 6. Build
-**Start every new film with `node <this skill>/starter/new.mjs <project> [--style=ui | --style=art]`** (`references/starter.md`). It copies one of the two approved films with its renderer, typeface and After Effects scripts; you replace the story, scenes, colours and logo. Every scene is written once for the browser and for After Effects.
+**Start every new film with `node <this skill>/starter/new.mjs <project> [--style=ui | --style=art | --style=combined]`** (`references/starter.md`). It copies one of the two approved films with its renderer, typeface and After Effects scripts; you replace the story, scenes, colours and logo. Every scene is written once for the browser and for After Effects.
 
 More to learn from: `examples/tallo/`: `SHOTS.md` is a finished shot list and `film.html` the 45-second film built from it (invented product). `examples/lockstep/` is a dark 30-second film without a voice. Learn from how they are made; do not reuse their scenes or colours.
 

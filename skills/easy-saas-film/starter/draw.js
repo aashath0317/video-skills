@@ -12,6 +12,7 @@ const draw=(L,n)=>L.map(q=>{if(q.a!=null&&n<q.a||q.z!=null&&q.t!="x"&&q.t!="T"&&
  if(q.t=="r")return wrap(`<div style="width:${q.w}px;height:${q.h}px;border-radius:${q.q}px;background:${q.f?F.alpha(val(q.f,n),q.fo??1):"none"};${q.st?`outline:${q.sw}px solid ${q.st};outline-offset:${-q.sw/2}px;`:""}${sh(q.sh)}"></div>`,q.w/2,q.h/2);
  if(q.t=="e")return wrap(`<svg style="position:absolute;overflow:visible" width="1" height="1"><ellipse rx="${q.rx}" ry="${q.ry}" fill="${q.f||"none"}" stroke="${q.st||"none"}" stroke-width="${q.sw||0}"/></svg>`);
  if(q.t=="p"){const t=q.tr==null?1:val(q.tr,n);if(t<=0)return"";return wrap(`<svg style="position:absolute;overflow:visible" width="1" height="1"><path d="${q.d}" fill="${q.f||"none"}" stroke="${q.st||"none"}" stroke-width="${q.sw||0}" ${q.butt?"":'stroke-linecap="round" stroke-linejoin="round"'} ${t<1?`pathLength="1" stroke-dasharray="${t} 2"`:""}/></svg>`)}
+ if(q.t=="v")return wrap(V3.html(q,n),q.w/2,q.h/2);
  if(q.t=="logo"){const z=val(q.z,n);return wrap(logo(z),z/2,z*LOGO.h/LOGO.w/2)}
  if(q.t=="T")return P2(n,q);
  if(q.t=="x"){let str=q.str;if(q.vals)for(const [f,v] of q.vals)if(n>=f)str=v;const shown=q.ty?str.slice(0,Math.max(0,Math.floor((n-q.ty[0])*q.ty[1]+.001))):str;if(!shown)return"";const ls=(q.ls??-.015)*q.z,W=F.textW(str,q.z,q.w,ls),ax=q.al=="r"?W:q.al=="c"?W/2:0;return wrap(`<div style="white-space:pre;font-size:${q.z}px;font-weight:${q.w};letter-spacing:${ls}px;line-height:1.3;color:${val(q.c,n)}">${shown.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`,ax,q.z*.65)}return""}).join("");

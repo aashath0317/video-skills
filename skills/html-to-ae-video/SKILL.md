@@ -1,6 +1,6 @@
 ---
 name: html-to-ae-video
-description: The film engine behind mgd. It builds a 3D film as an offline HTML animation and rebuilds it as an editable After Effects project with real GLB models and a matching environment light. For a new video load mgd instead, which asks "3D or 2D?" and sends 2D to easy-saas-film. Use this skill directly only when it is named, when an HTML or code animation has to be converted to After Effects, for GLB models or environment lighting in After Effects, or for changes to a film that was made with it (Nilo, Google Translate, 3D or flat 2D).
+description: The film engine behind mgd. It builds a 3D film as an offline HTML animation and rebuilds it as an editable After Effects project with real GLB models and a matching environment light. For a new video load mgd instead, which asks "2D, 3D or Combined?" and sends 2D and Combined to easy-saas-film. Use this skill directly only when it is named, when an HTML or code animation has to be converted to After Effects, for GLB models or environment lighting in After Effects, or for changes to a film that was made with it (Nilo, Google Translate, 3D or flat 2D).
 ---
 
 # Ask 3D or 2D, make the HTML film, then After Effects
@@ -8,7 +8,7 @@ description: The film engine behind mgd. It builds a 3D film as an offline HTML 
 The user set this order. They choose the look first; then everything is made in one go, and they get the video together with the After Effects project, because changing things there is the quickest for them (2026-12-22: "build everything after effects with video, then we can change via after effects"). The film still comes first in the work: it decides everything, and the After Effects version has to match it.
 
 ```
-FIRST: ask "3D or 2D?" (skip only when their message already says which). New 2D video -> load the skill easy-saas-film instead
+FIRST: ask "2D, 3D or Combined?" (skip only when their message already says which). New 2D or Combined video -> load the skill easy-saas-film instead
 Stage 1: HTML film in that look -> film.mp4 -> check it yourself, fix it, go straight on
 Stage 2 (same turn):   3D -> GLB models + environment light      2D -> shape and text layers
                        -> editable .aep -> compare with film.mp4 -> deliver video and project together
@@ -32,7 +32,7 @@ Tools are in `scripts/` (Node 22+, Chrome, FFmpeg; After Effects 2025+ for stage
 
 ## Stage 1: the HTML film
 
-1. **Settle the look and the subject.** Ask "3D or 2D?" with one line on what each looks like, and which you would pick for this subject. In the same message ask for the subject if it is missing, and 16:9 or 9:16. Do not start, and do not guess the look, before they answer. For the rest choose sensible defaults and say what you chose.
+1. **Settle the look and the subject.** Ask "2D, 3D or Combined?" with one line on what each looks like, and which you would pick for this subject. In the same message ask for the subject if it is missing, and 16:9 or 9:16. Do not start, and do not guess the look, before they answer. For the rest choose sensible defaults and say what you chose.
 2. **Find the idea.** Pick one shape that travels through every scene and changes role (in Nilo: badge, switch, character, zero, letter "o"). It ties the film together and makes cuts unnecessary. Write the scenes as a short time table in the chat, then carry on.
 3. `node S/scripts/new.mjs P --look=3d` or `--look=2d` copies a small working film in that look. Replace its scenes; keep its structure:
    - `brief.json` look, size, fps, length, colours. `motion.js` scenes. `score.mjs` music and effects. Only for 3D: `light.json` studio light, `models.mjs` 3D objects, and `blender/*.py` only when the user asks for Blender or has a model file (`references/blender.md`).

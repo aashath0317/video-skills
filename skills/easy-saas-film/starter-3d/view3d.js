@@ -1,0 +1,26 @@
+// 3D objects inside 2D scenes, for the browser film. The same meshes and light go to After Effects as GLB models (ae/view3d.jsx). Do not change this per film.
+// Loaded after three.js, build/models.js and scenes.js, before draw.js. A 3D view is a layer: V(name,w,h,p,[O(...)],options), see references/combined.md
+const V3=(()=>{
+const LENS=1700,{PI,sin}=Math,rad=PI/180,L={direction:[-.42,.78,.62],dark:[.7,.6,.64],bright:1.04,wrap:[-.75,.72],...(typeof LIGHT==="undefined"?{}:LIGHT)},v3=a=>new T.Vector3(...a),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const gl=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});gl.setPixelRatio(1);const geo={},pic={},live={};
+const ready=Promise.all(Object.entries(MODELS).map(async([n,m])=>{const g=geo[n]=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(m.pos,3));g.setAttribute("normal",new T.Float32BufferAttribute(m.nor,3));g.setAttribute("uv",new T.Float32BufferAttribute(m.uv,2));g.setIndex(m.idx);
+ const im=m.shade&&await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=m.shade}),k=document.createElement("canvas");k.width=im?im.width:2;k.height=im?im.height:2;const x=k.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,k.width,k.height);if(im)x.drawImage(im,0,0);const t=pic[n]=new T.CanvasTexture(k);t.flipY=false;t.anisotropy=8}));
+const mesh=(n,c)=>{if(!MODELS[n])throw Error("no 3D model "+n+" in models.mjs");if(!MODELS[n].colours[c])throw Error("3D model "+n+" has no colour "+c);const m=new T.Mesh(geo[n],new T.ShaderMaterial({...(MODELS[n].doubleSided?{side:T.DoubleSide}:{}),uniforms:{two:{value:MODELS[n].doubleSided?1:0},paint:{value:v3(rgb(MODELS[n].colours[c]))},shade:{value:pic[n]},own:{value:MODELS[n].own?1:0},sun:{value:v3(L.direction).normalize()},dark:{value:v3(L.dark)},k:{value:v3([L.bright,...L.wrap])}},
+ vertexShader:"varying vec3 n,e;varying vec2 q;void main(){q=uv;n=normalMatrix*normal;vec4 a=modelViewMatrix*vec4(position,1.);e=-a.xyz;gl_Position=projectionMatrix*a;}",
+ fragmentShader:`varying vec3 n,e;varying vec2 q;uniform float two,own;uniform vec3 paint,sun,dark,k;uniform sampler2D shade;void main(){vec3 N=normalize(n),V=normalize(e);if(two>.5&&dot(N,V)<0.)N=-N;vec3 R=reflect(-V,N);float d=smoothstep(k.y,k.z,dot(N,sun));
+ vec3 b=texture2D(shade,q).rgb,p=mix(paint*dark,paint*k.x,d)*b;p+=vec3(1.,.97,.9)*.36*pow(max(dot(R,sun),0.),30.);p+=vec3(1.,.93,.85)*.13*smoothstep(.2,.85,-R.x*sign(sun.x))*smoothstep(-.4,.5,R.y);p+=paint*mix(vec3(1.),b,own)*.2*pow(1.-max(dot(N,V),0.),2.6);gl_FragColor=vec4(p,1.);}`}));m.frustumCulled=false;return m};
+// place in After Effects terms: x right, y down, z away from the viewer, turns in degrees
+const pose=(q,n)=>{const p=val(q.p||[0,0,0],n),s=val(q.s??1,n);return{x:p[0],y:p[1],z:p[2]||0,s,sy:val(q.sy??1,n),rx:val(q.rx??0,n),ry:val(q.ry??0,n),rz:val(q.rz??0,n)}},on=(q,n)=>!(q.a!=null&&n<q.a||q.z!=null&&n>=q.z);
+const put=(o,p)=>{o.position.set(p.x,-p.y,-p.z);o.scale.set(Math.max(p.s,1e-4),Math.max(p.s*p.sy,1e-4),Math.max(p.s,1e-4));o.rotation.set(p.rx*rad,-p.ry*rad,-p.rz*rad)},css=p=>`translate3d(${F.px(p.x)},${F.px(p.y)},${F.px(-p.z)}) rotateX(${-p.rx}deg) rotateY(${-p.ry}deg) rotateZ(${p.rz}deg) scale3d(${p.s},${p.s*p.sy},${p.s})`;
+let list=[];
+const whole=(q,n)=>({x:0,y:0,z:0,s:1,sy:1,rx:val(q.rx??0,n),ry:val(q.ry??0,n),rz:0});
+// the html of one view: an empty canvas, and the live words that lie on the models
+const html=(q,n)=>{const i=list.push([q,n])-1,h=q.sh,mid="position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;";
+ const face=q.k.filter(o=>o.face&&on(o,n)).map(o=>{const f=o.face;return`<div style="${mid}transform:${css(pose(o,n))}"><div style="position:absolute;left:${-f.w/2+(f.x||0)}px;top:${-f.h/2+(f.y||0)}px;width:${f.w}px;height:${f.h}px;transform:translateZ(${f.z}px);backface-visibility:hidden;overflow:hidden;border-radius:${f.q||0}px">${draw(f.k,n)}</div></div>`}).join("");
+ return`<div style="position:relative;width:${q.w}px;height:${q.h}px;${h?`filter:drop-shadow(0 ${h[0]}px ${h[1]/2}px ${F.alpha(h[2],h[3])});`:""}"><canvas data-v3="${i}" style="position:absolute;inset:0;width:100%;height:100%"></canvas>${face?`<div style="position:absolute;inset:0;perspective:${LENS}px;perspective-origin:50% 50%"><div style="${mid}transform:${css(whole(q,n))}">${face}</div></div>`:""}</div>`};
+const paint=()=>{for(const c of document.querySelectorAll("canvas[data-v3]")){const[q,n]=list[+c.dataset.v3],r=q.S||2.5,w=Math.round(q.w*r),h=Math.round(q.h*r);let v=live[q.n+"|"+F.cur.id];
+ if(!v){v=live[q.n+"|"+F.cur.id]={scene:new T.Scene(),set:new T.Group(),cam:new T.PerspectiveCamera(2*Math.atan(q.h/2/LENS)/rad,q.w/q.h,10,9000),m:q.k.map(o=>mesh(o.m,o.c))};v.cam.position.z=LENS;v.scene.add(v.set);v.m.forEach(m=>v.set.add(m))}
+ put(v.set,whole(q,n));q.k.forEach((o,i)=>{v.m[i].visible=on(o,n);put(v.m[i],pose(o,n))});gl.setSize(w,h,false);gl.render(v.scene,v.cam);c.width=w;c.height=h;c.getContext("2d").drawImage(gl.domElement,0,0)}};
+// called once, after F.film()
+const start=()=>{const d=F.draw,r=window.render;F.draw=n=>{list=[];const x=d(n);paint();return x};window.render=async n=>{await ready;return r(n)};if(location.hash!="#render")ready.then(()=>F.draw(+(document.querySelector("#bar input")?.value||0)))};
+return{html,start,ready,LENS}})();
