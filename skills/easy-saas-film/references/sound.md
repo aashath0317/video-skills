@@ -10,9 +10,16 @@ Work in this order: voice, picture cut to the voice, music, effects, mix.
 - Write for the ear: short sentences, full stops where you want a pause, a comma where you want a breath. A one-word sentence ("Once.") makes a long pause: use it on purpose. Spell odd names the way they sound and check them.
 - Order of choice: a recording the user gives; ElevenLabs with the user's OK; an offline system voice as a placeholder only (say so in the delivery).
 
-**ElevenLabs:** `node kit/voice.mjs --voices` (free: lists voices and credits), `node kit/voice.mjs script.json vo --dry` (shows the price), then `node kit/voice.mjs script.json vo --voice ID`. It gives one WAV per line and the exact time of every word (`vo/lines.json`).
+**ElevenLabs, through the user's connected account (always the first choice, no key needed).** The tools are named `...elevenlabs...creative_...`; when they are listed but not loaded, load them with ToolSearch. Not there: ask the user to connect ElevenLabs in the app (Connectors or Plugins; its address is `https://api.elevenlabs.io/v1/mcp`) and sign in.
+1. `creative_list_voices` for the voice the user named (Jessica of the approved films: "Jessica - Playful, Bright, Warm").
+2. `creative_generate_speech` with the whole script as one prompt (the lines of `script.json` with an empty line between them), `model_id` `eleven_v4`, `generations_count` **1**, `estimate_only` true. Tell the user the credits, get a yes.
+3. The same call with `estimate_only` false and the same `flow_id`. Never call it again to retry: it charges again.
+4. `creative_get_flow_run_status` (free) with the `flow_id` and `session_ids`. In `media[0]` are `url` (the file) and `words` (every word with its times). Write the url to `vo-url.txt` and `{"words":[...]}` to `vo-words.json`, unchanged.
+5. `node kit/take.mjs script.json vo --audio @vo-url.txt --words vo-words.json` (free) cuts it into one WAV per line and writes `vo/lines.json`. All words must be recognised.
+Seen on 2026-12-24: about 0.5 credits per letter (half-price offer for connected apps at that time).
+
+**Only when there is no connection:** the scripts with a key. `node kit/voice.mjs script.json vo --dry` (price), then `--voice ID`. It gives the same files. The key comes from `ELEVENLABS_API_KEY`. Never print it, never ask for it in chat.
 - It spends the user's credits: tell them the price, get a yes, make ONE take, let them hear it before anything else.
-- The key comes from `ELEVENLABS_API_KEY`. Never print it, never ask for it in chat. No key: the user can set one, or add the hosted connector `https://api.elevenlabs.io/v1/mcp` and use its tools.
 - Cloned voices belong to real people: use one only if the user names it.
 - Default model: `eleven_v4` (`--model` for another). It takes stability, similarity and speed, but no style setting. Start with stability .5, speed 1. For pauses use full stops or an ellipsis; it ignores break tags.
 - Price seen on a Starter plan: about 0.4 credits per letter, less than the 1 per letter that `--dry` shows. The balance can update a few minutes late.
@@ -29,7 +36,9 @@ Then place the lines: each scene starts about 4 frames before its first word. Se
 - Drop it out for about half a second to 2 s just before a big moment and come back on it. End with the picture and a short tail.
 - With no voice, choose the music first and cut to it.
 
-**ElevenLabs music:** `node kit/music.mjs music.json track.mp3 --dry` shows the price, then run it without `--dry`. One part per section of the film, with its length in ms (example: `examples/tallo-ae/music.json`).
+**ElevenLabs music, through the connected account first:** `creative_generate_in_flow` with `node_type` `music`, `model_id` `eleven_music_v2_5`, `generations_count` 1, `model_parameters` `{"duration_seconds": <film length + 2>, "lyrics_type": "instrumental"}`. The prompt describes the sound only: style, instruments, tempo, and when it opens, lifts and ends (in seconds). `estimate_only` first (562 credits for 45 s on 2026-12-24), get a yes, run it once, then `creative_get_flow_run_status` for the `url` and `curl -L -o audio/music-1.mp3 "<url>"`. It takes about a minute. Then measure it as below.
+
+**Without a connection, with a key:** `node kit/music.mjs music.json track.mp3 --dry` shows the price, then run it without `--dry`. One part per section of the film, with its length in ms (example: `examples/tallo-ae/music.json`).
 - Price seen on a Starter plan: 750 credits per minute (570 for 45.6 s). Ask first, and offer 2-3 styles in plain words.
 - Pick a tempo where the big cuts fall on bar lines: at 96 BPM a bar is 2.5 s, so cuts near 12.5, 25 and 40 s fit.
 - Write "instrumental only" and "vocals" in the negative styles for every part. Never name a real artist or song.
@@ -56,7 +65,7 @@ Then place the lines: each scene starts about 4 frames before its first word. Se
 - One family: same softness and room for all. No cartoon sounds, no beeps, no typing noise under a voice.
 - Sync to the frame where the state changes or the thing touches down, not where the move starts.
 
-`node kit/sfx.mjs sfx.json OUT --dry`, then without `--dry`: makes them with ElevenLabs (credits, ask first). 5 to 7 sounds are enough for a film; use each one again.
+Connected account first: `creative_generate_in_flow` with `node_type` `sfx`, `model_id` `eleven_text_to_sound_v3`, one short literal description each. With a key: `node kit/sfx.mjs sfx.json OUT --dry`, then without `--dry`: makes them with ElevenLabs (credits, ask first). 5 to 7 sounds are enough for a film; use each one again.
 - Price seen: about 10 credits per second of sound, so the 7 default sounds cost about 52. The tool prints the cost of each and stops at `--max` (300).
 - In `mix.json` place effects with `{"file","at","under"}`: `at` is the frame of the HIT (many files hit 0.05-0.2 s after they start; the mixer lines this up) and `under` is how many dB below the voice.
 - Starting levels that were used for Tallo: click 6, landing 8, pop 10-11, whoosh 10-13, tick and chime 12, thump 4 (it is so low that small speakers hardly play it).

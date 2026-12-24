@@ -57,7 +57,7 @@ Check the table before building:
 
 ### 5. Voice first, then time
 (No voice: skip this step and time scenes by reading time, see `references/story.md`.)
-Get or make the voice before animating: the film is cut to it. `kit/voice.mjs` makes one with ElevenLabs (tell the user the price and get a yes first). See `references/sound.md`. Then run `node kit/plan.mjs words.json` to get suggested cut frames (about 4 frames before each phrase).
+Get or make the voice before animating: the film is cut to it. Make it through the user's **connected ElevenLabs account** (its tools, no key), then `kit/take.mjs` cuts it into lines; tell the user the price and get a yes first. See `references/sound.md`. Then run `node kit/plan.mjs words.json` to get suggested cut frames (about 4 frames before each phrase).
 
 ### 6. Build
 **Start every new film with `node <this skill>/starter/new.mjs <project> [--style=ui | --style=art]`** (`references/starter.md`). It copies one of the two approved films with its renderer, typeface and After Effects scripts; you replace the story, scenes, colours and logo. Every scene is written once for the browser and for After Effects.

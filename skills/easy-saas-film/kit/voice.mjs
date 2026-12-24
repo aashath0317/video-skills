@@ -4,7 +4,7 @@
 import fs from"node:fs";import path from"node:path";import{execFileSync,spawnSync}from"node:child_process";
 const a=process.argv.slice(2),o=(k,d)=>{const i=a.indexOf("--"+k);return i<0?d:a[i+1]},K=process.env.ELEVENLABS_API_KEY||process.env.ELEVEN_API_KEY||process.env.XI_API_KEY,B="https://api.elevenlabs.io";
 if(a.includes("--dry")){const t=JSON.parse(fs.readFileSync(a[0],"utf8")).join("\n\n");console.log(`${t.length} letters = at most ${t.length} credits`);process.exit(0)}
-if(!K)throw"No ElevenLabs key found. The user sets ELEVENLABS_API_KEY themselves; never ask them to paste a key in chat.";
+if(!K&&!a.includes("--recut"))throw"No ElevenLabs key found. The user sets ELEVENLABS_API_KEY themselves; never ask them to paste a key in chat.";
 const H={"xi-api-key":K},get=async p=>{const r=await fetch(B+p,{headers:H});if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,200));return r.json()};
 if(a[0]=="--voices"){const s=await get("/v1/user/subscription");console.log(`credits left: ${s.character_limit-s.character_count}`);for(const x of(await get("/v1/voices")).voices)console.log([x.voice_id,x.name,x.category,...["gender","age","accent"].map(k=>x.labels?.[k]).filter(Boolean)].join(" | "));process.exit(0)}
 const MODEL=o("model","eleven_v4"),[sf,out]=a,L=JSON.parse(fs.readFileSync(sf,"utf8")),text=L.join("\n\n");fs.mkdirSync(out,{recursive:true});

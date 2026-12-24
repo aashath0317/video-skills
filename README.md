@@ -64,7 +64,8 @@ It helps to add your logo, screenshots and brand colours.
 
 ## Voice and music (optional)
 
-- **ElevenLabs:** use your own account. Windows: search for "Edit environment variables for your account", click **New**, and enter the name `ELEVENLABS_API_KEY` and your key as the value. Mac: open Terminal, run `touch ~/.zshrc && open -e ~/.zshrc`, add the line `export ELEVENLABS_API_KEY="your key"` and save. Then restart the app. **Never paste the key into a chat.**
+- **ElevenLabs:** connect your own ElevenLabs account in the app (under Connectors or Plugins) and sign in. No key is needed. You see the price first, and nothing is made before you say yes.
+- No connection possible? Then use a key. Windows: search for "Edit environment variables for your account", click **New**, and enter the name `ELEVENLABS_API_KEY` and your key as the value. Mac: open Terminal, run `touch ~/.zshrc && open -e ~/.zshrc`, add the line `export ELEVENLABS_API_KEY="your key"` and save. Restart the app. **Never paste the key into a chat.**
 - **Your own music**, for example from Artlist: download the track and add the file to the chat.
 - **Sound effects** are only added when you ask for them.
 

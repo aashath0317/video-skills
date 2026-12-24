@@ -13,9 +13,8 @@ WINDOWS (Mac: see below)
 
 6. Then ask for a video:   Make a 2D video for <your product>
 
-For a voice you need your own ElevenLabs key. In Windows search open
-"Edit environment variables for your account", click New,
-name ELEVENLABS_API_KEY, value: your key. Never paste the key into a chat.
+For a voice: connect your ElevenLabs account in the app (Connectors or
+Plugins) and sign in. No key is needed.
 
 MAC
 
