@@ -14,7 +14,7 @@ Made for every film, straight after the HTML film passes its checks, without ask
 
 ## Rules
 0. Check every sound file is as long as the film before importing it (a cut-short music file once left the last 10 s silent). `mix.mjs --stems` now stops if it is not.
-1. **Open After Effects once and leave it open.** Send every build to that window (`AfterFX.exe -r script`, no `-m`, no `app.quit()`). The user dislikes seeing it open and close. Render with `aerender` from a copy.
+1. **Open After Effects once and leave it open.** Send every build to that window (`AfterFX.exe -r script`, no `-m`, no `app.quit()`, `app.exitAfterLaunchAndEval=false`; end the script by closing and opening the saved project, never with `openInViewer()`: that gave the user "internal verification failure, no current context"). The user dislikes seeing it open and close. Render with `aerender` from a copy.
 2. `build.jsx` refuses to run if another project is open. After the user has edited the project, never rebuild it: only add.
 3. `-r` does not work with a script path that contains spaces: run from a folder without them.
 4. Build in one go (about 25 s), then compare 8 frames at a time, in every scene, including frames in the middle of fast moves.

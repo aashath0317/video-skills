@@ -8,7 +8,7 @@
 | Scenes | data in `scenes.js` | code in `ae/scenes.jsx` (plain old JavaScript: `var` and `function` only, no arrow functions, brackets round a nested `? :`) |
 | Browser side | `draw.js` | `shim.js` |
 | Typeface | DM Sans | Inter |
-`--style=combined` is the `ui` film with real 3D objects in four scenes: `combined.md`.
+`--style=combined` is the `ui` film with real 3D objects in four scenes: `combined.md`. With `--blender` Blender draws those objects, `--style=blender` is a film of whole Blender scenes: `blender-look.md`.
 
 Read the sample's scenes before writing your own: they show how a face, a sheet, a cursor, a pencil, a car or a phone is built.
 
@@ -18,7 +18,7 @@ Read the sample's scenes before writing your own: they show how a face, a sheet,
 3. Film without sound: `ffmpeg -y -framerate 25 -i frames/%05d.jpg -c:v libx264 -crf 14 -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 film_silent.mp4`. Then `mix.json` with `"video":"film_silent.mp4","out":"film.mp4"`, `node kit/mix.mjs mix.json`, and `node kit/mix.mjs mix.json --stems stems`.
 4. `node ae/make.mjs` builds `ae/<name>.aep`, `node ae/compare.mjs` shows both versions one above the other, `node ae/render.mjs` makes the final video and checks it. The same commands on Windows and on a Mac.
 
-**Mac:** After Effects has only one window there, so the user must save and quit it before `make.mjs`; it opens and closes by itself. The first time macOS asks whether this app may control After Effects: the user clicks Allow. **Windows:** it builds in its own window, an open project is not touched.
+**Mac:** After Effects has only one window there, so the user must save and quit it before `make.mjs`; it opens and closes by itself there. The first time macOS asks whether this app may control After Effects: the user clicks Allow. **Windows:** After Effects **stays open** with the finished project (the user's rule: "when you open after effects don't close"). A rebuild uses that window; another open project is never touched; with unsaved changes it stops and says so. Never force-stop After Effects.
 `make.mjs` refuses to overwrite a project that was changed after it was built: those are the user's edits.
 
 ## `scenes.js` (ui)

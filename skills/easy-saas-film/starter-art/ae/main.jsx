@@ -4,4 +4,4 @@ function main(){var P=app.project,i,j,k,X,l,c,S=TIMES.scenes,bad=0;FOLD=P.items.
  if(MEAS)MEAS.remove();for(i=1;i<=P.numItems;i++)if(P.item(i) instanceof CompItem&&P.item(i)!=M)try{finish({c:P.item(i)})}catch(e){}
  for(i=1;i<=P.numItems;i++){c=P.item(i);if(c instanceof CompItem)for(k=1;k<=c.numLayers;k++){var G=c.layer(k).property("ADBE Transform Group");for(j=1;j<=G.numProperties;j++)if(G.property(j).expressionError){bad++;if(bad<4)LOG.push(c.name+"/"+c.layer(k).name+": "+G.property(j).expressionError+" @0")}}}
  var A=P.items.addFolder("Sound"),C={},q;for(i=0;i<AUDIO.length;i++){q=AUDIO[i];if(!C[q.file]){C[q.file]=P.importFile(new ImportOptions(File(ROOT+q.file)));C[q.file].parentFolder=A}l=M.layers.add(C[q.file]);l.startTime=q.at/FPS;l.name=q.name;l.property("ADBE Audio Group").property("ADBE Audio Levels").setValue([q.gain,q.gain]);l.moveToEnd()}
- LOG.push("layers in master "+M.numLayers+", items "+P.numItems+", expression errors "+bad);M.openInViewer();return M}
+ LOG.push("layers in master "+M.numLayers+", items "+P.numItems+", expression errors "+bad);return M}

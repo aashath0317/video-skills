@@ -1,5 +1,5 @@
 import {spawn,spawnSync} from 'node:child_process'
-import {mkdtempSync,rmSync,existsSync,readFileSync,readdirSync} from 'node:fs'
+import {mkdtempSync,rmSync,existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve,dirname} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -19,6 +19,16 @@ export const MAC=process.platform==='darwin',RAW=MAC?'.mov':'.avi'
 export function adobe(){const r=MAC?'/Applications':'C:/Program Files/Adobe',tail=MAC?'':'/Support Files',exe=MAC?'aerender':'AfterFX.exe',v=process.env.AE_PATH||(existsSync(r)?readdirSync(r):[]).filter(x=>/^Adobe After Effects/.test(x)&&existsSync(`${r}/${x}${tail}/${exe}`)).sort().map(x=>`${r}/${x}${tail}`).pop();if(!v)throw Error('After Effects not found. Set AE_PATH to its folder.');return v}
 export const aerender=()=>join(adobe(),MAC?'aerender':'aerender.exe')
 // runs a script in After Effects. Windows: a second window (-m), the user's open project is not touched. Mac: there is one window only, so it must be closed first
+// Windows: the build uses the window that is already open when it holds nothing or this same project without unsaved changes; another project there is left alone (a second window). claim() is the first part of such a script
+const go=x=>spawn(join(adobe(),'AfterFX.exe'),x,{detached:true,stdio:'ignore'}).unref(),isOpen=()=>/AfterFX\.exe/i.test(spawnSync('tasklist',['/FI','IMAGENAME eq AfterFX.exe'],{encoding:'utf8'}).stdout||'')
+export const claim=(aep,answer)=>`app.exitAfterLaunchAndEval=false;var A_=${JSON.stringify(answer)},say_=function(w){var f=new File(A_);f.open("w");f.write(w);f.close()},P_=app.project,F_=P_&&P_.file,same_=F_&&F_.fsName==File(${JSON.stringify(aep)}).fsName,full_=P_&&(P_.numItems>0||F_);if(!File(A_+".new").exists){if(File(A_+".off").exists)return;if(full_&&!same_){say_("busy");return}if(P_&&P_.dirty&&full_){say_("edited");return}say_("mine")}else if(full_)return;if(full_)P_.close(CloseOptions.DO_NOT_SAVE_CHANGES);`
+// a script reaches only the first window. A project that sits in another one is recognised by its title and never touched: it may hold changes of the user
+const elsewhere=aep=>{const t=(spawnSync('powershell',['-NoProfile','-Command','Get-Process AfterFX -ErrorAction SilentlyContinue | ForEach-Object { $_.MainWindowTitle }'],{encoding:'utf8'}).stdout||'').replace(/\\/g,'/').toLowerCase();if(t.includes(aep.toLowerCase()))throw Error(aep+' is open in a second After Effects window. Ask the user to save and close it there, then run this again.')};
+async function ask(jsx,answer,aep){go(['-r',jsx]);let w='';for(let i=0;i<30&&!w;i++){await new Promise(r=>setTimeout(r,500));if(existsSync(answer))w=readFileSync(answer,'utf8').trim()}if(w==='edited')throw Error('This project is open in After Effects with unsaved changes. Ask the user to save or close it first.');if(!w)writeFileSync(answer+'.off','1');if(w!=='mine'&&aep)elsewhere(aep);return w}
+export async function buildAE(jsx,answer,aep){if(MAC)return runAE(jsx);const open=isOpen();if(open&&await ask(jsx,answer,aep)==='mine')return;writeFileSync(answer+'.new','1');go(open?['-m','-r',jsx]:['-r',jsx])}
+// before a change made in a hidden window: takes the project out of the open window (when it has no unsaved changes); show() puts it back
+export async function release(aep,dir){if(MAC||!isOpen())return 'none';const a=slash(join(dir,'free')),j=join(dir,'free.jsx');writeFileSync(j,`(function(){${claim(aep,a)}})();`);return await ask(j,a,aep)||'busy'}
+export function show(aep,state,dir){if(MAC)return;if(state==='none'||state==='busy')return go(state==='none'?[aep]:['-m',aep]);const j=join(dir,'show.jsx');writeFileSync(j,`app.open(new File(${JSON.stringify(aep)}));`);go(['-r',j])}
 export function runAE(jsx){const d=adobe();if(!MAC){spawn(join(d,'AfterFX.exe'),['-m','-r',jsx],{detached:true,stdio:'ignore'}).unref();return}
  const app=d+'/'+readdirSync(d).find(x=>/^Adobe After Effects.*\.app$/.test(x));if(spawnSync('pgrep',['-f',app+'/Contents/MacOS/']).status===0)throw Error('After Effects is open. Ask the user to save their work and quit After Effects, then run this again.')
  const c=spawn('osascript',['-e','with timeout of 900 seconds','-e',`tell application "${app}" to DoScriptFile "${jsx}"`,'-e','end timeout'],{stdio:['ignore','ignore','pipe']});let e='';c.stderr.on('data',x=>e+=x);c.on('close',()=>{if(/-1743|not auth/i.test(e))console.error('macOS blocked it: allow this app to control After Effects in System Settings > Privacy & Security > Automation, then run this again.');else if(e&&!/-609|-128|connection is invalid/i.test(e))console.error(e.trim())});c.unref();c.stderr.unref?.()}

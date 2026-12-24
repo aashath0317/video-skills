@@ -136,7 +136,8 @@ try{
  if(OPT.audio){var au=MAIN.layers.add(item("mix.wav"));au.name="Sound - full mix";au.moveToEnd();
   // the parts, switched off: to change one, switch the full mix off and these on
   var PT=[["voice.wav","voice"],["music.wav","music"],["fx.wav","effects"]],pi,pl;for(pi=0;pi<3;pi++)if(new File(ROOT+PT[pi][0]).exists){pl=MAIN.layers.add(item(PT[pi][0]));pl.name="Sound - "+PT[pi][1]+" only (off)";pl.audioEnabled=false;pl.moveToEnd();}}
- var bad=0;for(var ii=1;ii<=P.numItems;ii++)if(P.item(ii) instanceof CompItem)bad+=errors(P.item(ii));if(bad)log(bad+" expression errors");MAIN.openInViewer();log("BUILD-OK");
+ var bad=0;for(var ii=1;ii<=P.numItems;ii++)if(P.item(ii) instanceof CompItem)bad+=errors(P.item(ii));if(bad)log(bad+" expression errors");log("BUILD-OK");
 }catch(e){log("BUILD-FAILED line "+e.line+": "+e.toString());}
 try{if(MINE){var cl=LOG.length==1&&LOG[0]=="BUILD-OK",f;if(!cl){f=P.items.addFolder("build log");f.comment="FILMLOG["+LOG.join(" | ")+"]";}P.save(new File(OPT.save));}}catch(e2){}
-app.endSuppressDialogs(false);if(MINE&&OPT.quit)app.quit();
+// the window stays open for the user: close and open the saved project again, because showing a comp while the script still runs makes After Effects report an internal error
+if(MINE&&OPT.quit&&!OPT.stay)app.quit();else if(MINE&&OPT.stay&&app.project.file){var DONE=app.project.file;app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);app.endSuppressDialogs(false);app.open(DONE);}else app.endSuppressDialogs(false);

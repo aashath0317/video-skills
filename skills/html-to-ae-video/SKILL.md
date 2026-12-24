@@ -8,7 +8,7 @@ description: The film engine behind mgd. It builds a 3D film as an offline HTML 
 The user set this order. They choose the look first; then everything is made in one go, and they get the video together with the After Effects project, because changing things there is the quickest for them (2026-12-22: "build everything after effects with video, then we can change via after effects"). The film still comes first in the work: it decides everything, and the After Effects version has to match it.
 
 ```
-FIRST: ask "2D, 3D or Combined?" (skip only when their message already says which). New 2D or Combined video -> load the skill easy-saas-film instead
+FIRST: ask "2D, 3D or Combined?" (skip only when their message already says which). New 2D or Combined video, or 3D "with Blender" -> load the skill easy-saas-film instead
 Stage 1: HTML film in that look -> film.mp4 -> check it yourself, fix it, go straight on
 Stage 2 (same turn):   3D -> GLB models + environment light      2D -> shape and text layers
                        -> editable .aep -> compare with film.mp4 -> deliver video and project together

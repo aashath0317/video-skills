@@ -57,11 +57,22 @@ In ChatGPT and Codex, choose a project folder and approve the commands when it a
 | "Make a **2D** video for my booking app" | Flat, clean SaaS style |
 | "Make a **3D** video for my booking app" | 3D objects with soft light |
 | "Make a **Combined** video for my booking app" | The 2D story, with real 3D objects only in the few scenes that need them |
+| "Make a Combined video for my booking app **with Blender**" | The same, with real glass, metal and marble |
+| "Make a 3D video **with Blender** for a blockchain brand, dark cyber look" | Whole scenes made in Blender |
 | "2D, 5 seconds, logo animation, no voice" | One short clip |
 | "Make this storyboard into a video" (add your files) | Your scenes, in your order |
 | "Change the end text to Try it free" | Only that text changes |
 
 It helps to add your logo, screenshots and brand colours.
+
+## Blender (optional)
+
+For 3D and Combined videos Claude asks "Blender or built-in 3D?".
+
+- **Built-in:** soft, matte objects. Nothing to install, and you can still turn and recolour them in After Effects.
+- **Blender:** real glass, metal, marble and dark cyber scenes. Install [Blender 5](https://www.blender.org/download/) first. It needs a good graphics card and more time: about 9 extra minutes for a 45-second Combined video, and about 25 minutes for every 5 seconds of a full Blender scene (measured on an RTX 2080). Tested on Windows with an NVIDIA card only.
+
+On Windows, After Effects stays open with the finished project.
 
 ## Voice and music (optional)
 
@@ -92,11 +103,11 @@ Download the zip again and run `install.cmd` (Mac: `install-mac.sh`). It keeps a
 | Skill | What it does |
 |---|---|
 | `mgd` | Asks "2D, 3D or Combined?" and makes the 3D videos |
-| `easy-saas-film` | Makes the 2D and the Combined videos |
+| `easy-saas-film` | Makes the 2D and the Combined videos, and 3D videos with Blender |
 | `html-to-ae-video` | The engine for 3D |
 
 - The skills are copied to `.claude\skills` and `.agents\skills` in your user folder.
-- Four finished sample films with invented brands are inside. Every new video starts from one of them.
+- Four finished sample films with invented brands and one Blender scene are inside. Every new video starts from one of them.
 - The timing and layout numbers were measured on professional videos. Those videos are not included.
 - Work by others: [three.js](https://github.com/mrdoob/three.js) (MIT) and the typefaces [Inter](https://github.com/rsms/inter) and [DM Sans](https://github.com/googlefonts/dm-fonts) (OFL).
 

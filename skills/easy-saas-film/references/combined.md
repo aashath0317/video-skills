@@ -2,6 +2,8 @@
 
 The user's words (2026-12-24): "I love the 2D storytelling ... use 3D where only needed". So this is a 2D film. Story, script, shot list, people, screens, type and cuts follow this skill unchanged. A few scenes hold one solid object.
 
+**The objects can be built-in models or drawn by Blender; the user picks: `blender-look.md`** (`--blender`; there metal, glass and marble are allowed, the rule "no chrome, glass" below is for the built-in way).
+
 Start: `node <skill>/starter/new.mjs <project> --style=combined` (the approved 2D sample with four combined scenes: logo, chart, laptop and phone, end card). It needs the skill `html-to-ae-video` next to this one.
 
 ## When a scene may be 3D
