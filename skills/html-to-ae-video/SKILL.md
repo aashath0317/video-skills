@@ -49,6 +49,14 @@ Tools are in `scripts/` (Node 22+, Chrome, FFmpeg; After Effects 2025+ for stage
 5. `node S/scripts/ae-render.mjs P --sample=10` puts After Effects frames above film frames and prints how well they match. Look at the picture. In 3D, measure colours with `node S/scripts/probe.mjs P 1.5 x,y x,y`, tune `light.json` or the model, then rebuild. Measure rather than judge by eye: the first Nilo 3D test was rejected because its light only looked fine to Claude.
 6. `node S/scripts/ae-render.mjs P` renders the full film (3D: four parts, two at a time, about 11 minutes for 20 s). After Effects can write black frames and report success when the graphics card is overloaded; the script checks for them and renders that part again. Still compare the whole film, not only samples. Send the MP4 and the `.aep`, with a small table of what to edit where, and anything that differs from the film.
 
+## Long renders: live progress
+
+**Every long render is shown live.** The user wants to watch the real progress of the longest task, every time Blender or After Effects renders.
+1. Before the render: `node S/scripts/progress.mjs` starts one page for all films on this computer, http://localhost:47800. Start it first, then open that address in the app's browser pane (`preview_start` with the url, `tabs_select` if it is already open). No browser pane in this app: `node S/scripts/progress.mjs --open` shows it in the normal browser.
+2. Start the render in the background. `ae-render.mjs` (the full film) report to the page by themselves: percent, pictures done, time left, speed and the newest Blender picture. The page shows only the job that needs the longest, never samples or tries.
+3. Any other render (your own Blender script, an older project): start `node S/scripts/progress.mjs watch <folder of the pictures> --total=<pictures in the whole film> --film="Name"` in the background next to it. It only reads. One total for the whole film, not one per scene. It also counts the `.avi` parts of After Effects.
+4. Do not repeat the numbers in the chat every minute; say once that the page is open and when it should be ready. "No new picture for ..." on the page means waiting or stuck: look at it.
+
 ## Changes: in the After Effects project
 
 After delivery the `.aep` belongs to the user. Change requests are made inside that file, never by rebuilding it, so everything they edited themselves stays.

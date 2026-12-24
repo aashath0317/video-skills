@@ -75,6 +75,13 @@ No sound effects unless the user asks for them in this video; they add their own
 ### 9. After Effects, in the same go
 **Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs`, `node ae/compare.mjs` and `node ae/render.mjs` from the starter (Windows and Mac). `references/after-effects.md` has the traps. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
 
+### Long renders: live progress
+**Every long render is shown live.** The user wants to watch the real progress of the longest task, every time Blender or After Effects renders.
+1. Before the render: `node kit/progress.mjs` starts one page for all films on this computer, http://localhost:47800. Start it first, then open that address in the app's browser pane (`preview_start` with the url, `tabs_select` if it is already open). No browser pane in this app: `node kit/progress.mjs --open` shows it in the normal browser.
+2. Start the render in the background. `render3d.mjs` and `ae/render.mjs` report to the page by themselves: percent, pictures done, time left, speed and the newest Blender picture. The page shows only the job that needs the longest, never samples or tries.
+3. Any other render (your own Blender script, an older project): start `node kit/progress.mjs watch <folder of the pictures> --total=<pictures in the whole film> --film="Name"` in the background next to it. It only reads. One total for the whole film, not one per scene. It also counts the `.avi` parts of After Effects.
+4. Do not repeat the numbers in the chat every minute; say once that the page is open and when it should be ready. "No new picture for ..." on the page means waiting or stuck: look at it.
+
 ## Rules that are easy to break
 - Text is read, not decorated: titles stay long enough to read (times in `references/story.md`), dark on light or light on dark, never over busy UI.
 - Real UI: flat, sharp, rebuilt as HTML, zoomed until the part you talk about is readable. One thing lit, the rest quiet.

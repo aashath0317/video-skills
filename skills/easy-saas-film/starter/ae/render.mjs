@@ -1,10 +1,12 @@
 // node ae/render.mjs [--parts 4]   the whole film from After Effects (from a copy, no window) -> ae/<name>.mp4 with the mixed sound, then checked against the HTML film
-import fs from"node:fs";import{part,run,frames,RAW}from"./ae.mjs";import{LEN,AEP,MP4,MASTER}from"./film.mjs";
+import fs from"node:fs";import{part,run,frames,noBlender,RAW}from"./ae.mjs";import{progress}from"../kit/progress.mjs";import{LEN,AEP,MP4,MASTER}from"./film.mjs";
 const i=process.argv.indexOf("--parts"),P=i<0?4:+process.argv[i+1],t0=Date.now(),film=fs.existsSync("film.mp4")?"film.mp4":null;fs.mkdirSync("ae/r",{recursive:true});fs.copyFileSync(AEP,"ae/r/r.aep");const abs=process.cwd()+"/ae/r/";
-await Promise.all(Array.from({length:P},(_,k)=>part(abs+"r.aep",MASTER,Math.floor(LEN*k/P),Math.floor(LEN*(k+1)/P)-1,1,abs+`p${k}${RAW}`)));
+const got=Array(P).fill(0),live=progress({film:MP4.replace(/^.*[\\/]|\.\w+$/g,""),job:"After Effects is making the final video",total:LEN,count:()=>got.reduce((x,y)=>x+y,0)});   // the live page
+await noBlender(()=>live.wait("Waiting for Blender to finish. Both at once would nearly stand still."));live.go();
+await Promise.all(Array.from({length:P},(_,k)=>part(abs+"r.aep",MASTER,Math.floor(LEN*k/P),Math.floor(LEN*(k+1)/P)-1,1,abs+`p${k}${RAW}`,n=>got[k]=n)));live.finishing();
 fs.writeFileSync("ae/r/l.txt",Array.from({length:P},(_,k)=>`file 'p${k}${RAW}'`).join("\n"));
 const sound=film&&/audio/.test((await run("ffprobe",["-v","error","-show_entries","stream=codec_type",film])).out),r=await run("ffmpeg",["-v","error","-y","-f","concat","-safe","0","-i","ae/r/l.txt",...(sound?["-i",film,"-map","0:v","-map","1:a","-c:a","copy"]:["-map","0:v"]),"-c:v","libx264","-preset","slow","-crf","14","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-movflags","+faststart",MP4]);if(r.code)throw Error(r.out);
 const n=await frames(MP4);if(n!==LEN)throw Error(`${MP4} has ${n} of ${LEN} frames`);console.log(`${MP4}: ${n} frames, ${sound?"with sound":"NO SOUND"}, ${((Date.now()-t0)/1000).toFixed(0)} s`);
 const chk=(await run("ffmpeg",["-hide_banner","-nostats","-i",MP4,"-vf","blackframe=amount=98:threshold=20,freezedetect=n=0.0003:d=0.6","-an","-f","null","-"])).out.split("\n").filter(l=>/pblack|freeze_(start|dur)/.test(l));console.log(chk.length?"LOOK, black or frozen:\n"+chk.slice(0,10).join("\n"):"no black or frozen frames");
 if(film&&(await frames(film))===LEN){const s=`match${process.pid}.txt`;await run("ffmpeg",["-v","error","-i",MP4,"-i",film,"-lavfi",`[0:v]scale=1920:1080,format=yuv420p[a];[1:v]scale=1920:1080,format=yuv420p[b];[a][b]psnr=stats_file=${s}`,"-an","-f","null","-"]);const v=fs.readFileSync(s,"utf8").trim().split("\n").map(l=>+l.match(/psnr_avg:(\S+)/)[1]);fs.rmSync(s);const m=[...v].sort((a,b)=>a-b),low=v.flatMap((x,k)=>x<22?[k]:[]);console.log(`against the HTML film: typical ${m[m.length>>1].toFixed(0)} dB (28 or more), weakest ${m[0].toFixed(0)} dB${low.length?", under 22 at frames "+low.slice(0,12).join(" "):""}`)}
-fs.rmSync("ae/r",{recursive:true,force:true});
+live.end();fs.rmSync("ae/r",{recursive:true,force:true});

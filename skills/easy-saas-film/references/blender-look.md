@@ -13,7 +13,7 @@ The user's words (2026-12-24): "lighting only perfectly match by blender and mat
 Everything in `combined.md` holds. `FILM.blender:true` in `scenes.js` makes every 3D view a Blender clip with the same movement and lens. Order:
 1. `scenes.js`, `models.mjs`, then `node make3d.mjs`.
 2. `render3d/looks.json`: a material for every model (`"coin":["metal","#2fd68e"]`, or `"cell/green"` for one colour of a model). `_rig`: light per view `[distance, front light, front light visible in mirrors]`; `"*"` is for all others.
-3. `node render3d.mjs --try=30,55`, look at `render3d/try` at full size, correct, then `node render3d.mjs`. Unchanged views are skipped.
+3. `node render3d.mjs --try=30,55`, look at `render3d/try` at full size, correct, then `node render3d.mjs`. Unchanged views are skipped. Open the live progress page before the full run ("Long renders" in `SKILL.md`).
 4. The browser film, `make.mjs`, `compare.mjs`, then **`node ae/turns.mjs turns.jpg 1022-1052-3 ...`** over every turn, and look at it. Then `render.mjs`.
 After every change of movement or size of a 3D object run step 3 again.
 

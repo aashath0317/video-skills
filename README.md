@@ -74,6 +74,10 @@ For 3D and Combined videos Claude asks "Blender or built-in 3D?".
 
 On Windows, After Effects stays open with the finished project.
 
+## Live progress of long renders
+
+While Blender or After Effects renders, open **http://localhost:47800** in any browser on the same computer. Claude opens it for you when it can. You see the percentage, the time left and the newest Blender picture, always for the task that needs the longest. Nothing leaves your computer.
+
 ## Voice and music (optional)
 
 - **ElevenLabs:** connect your own ElevenLabs account in the app (under Connectors or Plugins) and sign in. No key is needed. You see the price first, and nothing is made before you say yes.

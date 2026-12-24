@@ -10,7 +10,7 @@ export const project=()=>{const p=resolve(args[0]||'.');if(!existsSync(join(p,'b
 export const text=f=>readFileSync(f,'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n')
 export const brief=p=>({width:1920,height:1080,fps:60,duration:12.5,...JSON.parse(text(join(p,'brief.json')))})
 export const slash=p=>p.replace(/\\/g,'/')
-export function run(cmd,a,opt={}){return new Promise((ok,no)=>{const c=spawn(cmd,a,{stdio:opt.quiet?['ignore','pipe','pipe']:'inherit',...opt});let o='';c.stdout?.on('data',d=>o+=d);c.stderr?.on('data',d=>o+=d);c.on('error',no);c.on('close',code=>code&&!opt.ok?no(Error(`${cmd} failed (${code})\n${o.slice(-1500)}`)):ok(o))})}
+export function run(cmd,a,opt={}){return new Promise((ok,no)=>{const c=spawn(cmd,a,{stdio:opt.quiet?['ignore','pipe','pipe']:'inherit',...opt});let o='';c.stdout?.on('data',d=>{o+=d;opt.hear?.(o)});c.stderr?.on('data',d=>o+=d);c.on('error',no);c.on('close',code=>code&&!opt.ok?no(Error(`${cmd} failed (${code})\n${o.slice(-1500)}`)):ok(o))})}
 // real number of frames in a video: a render can stop early and still leave a playable file
 export async function frames(f){return existsSync(f)?Number((await run(process.env.FFPROBE_PATH||'ffprobe',['-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],{quiet:true,ok:true})).match(/^\s*(\d+)\s*$/m)?.[1]||0):0}
 export const FF=process.env.FFMPEG_PATH||'ffmpeg'
