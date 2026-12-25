@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit 1
 if [ ! -f skills/mgd/SKILL.md ]; then echo "Please unzip the whole download first."; exit 1; fi
 OLD="$HOME/video-skills-old-$(date +%Y%m%d-%H%M%S)"
-for D in .claude .agents; do mkdir -p "$HOME/$D/skills"; for S in mgd easy-saas-film html-to-ae-video; do
+for D in .claude .agents; do mkdir -p "$HOME/$D/skills"; for S in mgd easy-saas-film html-to-ae-video logo-promo; do
   T="$HOME/$D/skills/$S"; CFG=""
   if [ -e "$T" ]; then mkdir -p "$OLD/$D"; [ -f "$T/config.local.json" ] && CFG="$(cat "$T/config.local.json")"; mv "$T" "$OLD/$D/$S"; fi
   cp -R "skills/$S" "$T" || { echo "Could not copy $S"; exit 1; }

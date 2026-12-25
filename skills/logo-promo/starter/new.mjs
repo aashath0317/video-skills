@@ -1,0 +1,8 @@
+// node new.mjs <project folder> [logo.svg]   starts a logo promo. Brings the renderer, sound and After Effects scripts of the skill easy-saas-film, which must sit next to this skill
+import fs from"node:fs";import path from"node:path";import{fileURLToPath}from"node:url";import{spawnSync}from"node:child_process";
+const here=path.dirname(fileURLToPath(import.meta.url)),easy=path.join(here,"../../easy-saas-film"),[to,svg]=process.argv.slice(2);if(!to)throw Error("Give a project folder");if(!fs.existsSync(easy))throw Error("The skill easy-saas-film is missing next to logo-promo: install it first");if(fs.existsSync(path.join(to,"scenes.js")))throw Error("There is already a film in "+to);
+fs.mkdirSync(path.join(to,"ae"),{recursive:true});for(const f of["film.html","draw.js","tools.js","scenes.js","logo.js","logo-official.svg","fonts"])fs.cpSync(path.join(here,f),path.join(to,f),{recursive:true});
+fs.cpSync(path.join(easy,"kit"),path.join(to,"kit"),{recursive:true,filter:s=>path.basename(s)!=="ae"});for(const f of["ae.mjs","make.mjs","render.mjs","compare.mjs","lib.jsx"])fs.copyFileSync(path.join(easy,"starter/ae",f),path.join(to,"ae",f));for(const f of["scenes.jsx","film.mjs"])fs.copyFileSync(path.join(here,"ae",f),path.join(to,"ae",f));
+fs.copyFileSync(path.join(here,"../tools/check.mjs"),path.join(to,"check.mjs"));
+if(svg)spawnSync("node",[path.join(here,"../tools/logo.mjs"),svg,to],{stdio:"inherit"});
+console.log(`started ${path.resolve(to)}\nNow write IDEA.md (references/brand-to-idea.md), then replace scenes.js. ${svg?"Look at logo-parts.png.":"No logo given: node tools/logo.mjs logo.svg <project>"}`);

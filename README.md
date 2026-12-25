@@ -59,11 +59,22 @@ In ChatGPT and Codex, choose a project folder and approve the commands when it a
 | "Make a **Combined** video for my booking app" | The 2D story, with real 3D objects only in the few scenes that need them |
 | "Make a Combined video for my booking app **with Blender**" | The same, with real glass, metal and marble |
 | "Make a 3D video **with Blender** for a blockchain brand, dark cyber look" | Whole scenes made in Blender |
-| "2D, 5 seconds, logo animation, no voice" | One short clip |
+| "Make a **10 second logo promo** for my brand" (add your logo as an SVG) | Your logo, built by one idea that fits only your brand |
 | "Make this storyboard into a video" (add your files) | Your scenes, in your order |
 | "Change the end text to Try it free" | Only that text changes |
 
 It helps to add your logo, screenshots and brand colours.
+
+## Logo promos
+
+A logo promo is not a small product video. One character or object from your brand's world builds the logo.
+
+1. Add your logo as an **SVG** file. A PNG doesn't work, because the letters have to move one by one.
+2. Claude studies the brand and the shapes in the logo, and shows you **three ideas as picture strips**.
+3. You pick one, and say whether you want sound effects. You see the price before anything is made.
+4. You get the video and the After Effects project. The logo at the end is exactly your official one.
+
+Good lengths are 5 to 10 seconds. Logo promos are flat 2D so far; 3D ones have not been tried yet.
 
 ## Blender (optional)
 
@@ -111,9 +122,10 @@ Download the zip again and run `install.cmd` (Mac: `install-mac.sh`). It keeps a
 | `mgd` | Asks "2D, 3D or Combined?" and makes the 3D videos |
 | `easy-saas-film` | Makes the 2D and the Combined videos, and 3D videos with Blender |
 | `html-to-ae-video` | The engine for 3D |
+| `logo-promo` | Makes logo promos, logo animations, intros and outros |
 
 - The skills are copied to `.claude\skills` and `.agents\skills` in your user folder.
-- Four finished sample films with invented brands and one Blender scene are inside. Every new video starts from one of them.
+- Five finished sample films with invented brands and one Blender scene are inside. Every new video starts from one of them.
 - The timing and layout numbers were measured on professional videos. Those videos are not included.
 - Work by others: [three.js](https://github.com/mrdoob/three.js) (MIT) and the typefaces [Inter](https://github.com/rsms/inter) and [DM Sans](https://github.com/googlefonts/dm-fonts) (OFL).
 
