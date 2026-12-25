@@ -2,7 +2,7 @@
 
 Made for every film, straight after the HTML film passes its checks, without asking. The HTML film is the plan: same frames, same curves, same coordinates (1280x720 space). Every layer stays editable: real text, vector shapes, normal keyframes.
 
-**New films use the scripts of the starter** (`starter.md`): `ae/make.mjs`, `ae/compare.mjs`, `ae/render.mjs`. They take the name and length from the film and work on Windows and on a Mac. The files below belong to older films made without the starter.
+**New films use the scripts of the starter** (`starter.md`): `ae/make.mjs`, `ae/compare.mjs`, `ae/render.mjs`. They take the name and length from the film and work on Windows and on a Mac. Transitions for 3D cyber films, never for 2D: `cyber-transitions.md` (`ae/transitions.json`, `ae/cuts.mjs`). The files below belong to older films made without the starter.
 
 ## Files (older films)
 - `kit/ae/lib.jsx`: the library. `scene`-style comps with a "ROOT scale" null, `sh` (shapes), `txt`, `type` (typed title), `card`, `wire`, `mark`, `shot` (camera nulls), `glow`, `kf` (keys with the measured curves), `path`, `blur`, `finish` (motion blur).

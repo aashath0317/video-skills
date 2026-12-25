@@ -54,6 +54,7 @@ Check the table before building:
 - Real product UI appears before halfway, and one scene lets it breathe for 5 s or more.
 - Each scene has one idea, one place to look, and 1-6 words of screen text.
 - Every exit direction matches the next entrance.
+- Only for a 3D cyber film made with Blender (`--style=blender`: blockchain, crypto, security, AI): choose which cuts get a cyber transition (spin zoom, lens zoom, glitch strips) with `references/cyber-transitions.md`, and write it in the last column. Never in 2D or Combined films.
 
 ### 5. Voice first, then time
 (No voice: skip this step and time scenes by reading time, see `references/story.md`.)
@@ -73,7 +74,7 @@ Follow `references/checks.md`. It is not optional: render, look at every scene a
 No sound effects unless the user asks for them in this video; they add their own (`references/sound.md`). Mix with `kit/mix.mjs`, deliver a 1920x1080 MP4, and say plainly what is a placeholder (voice, music, photos, data).
 
 ### 9. After Effects, in the same go
-**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs`, `node ae/compare.mjs` and `node ae/render.mjs` from the starter (Windows and Mac). `references/after-effects.md` has the traps. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
+**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs`, `node ae/compare.mjs` and `node ae/render.mjs` from the starter (Windows and Mac). `references/after-effects.md` has the traps. 3D cyber films only: the transitions from the shot list go into `ae/transitions.json` before `make.mjs`; look at them with `node ae/cuts.mjs`. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
 
 ### Long renders: live progress
 **Every long render is shown live.** The user wants to watch the real progress of the longest task, every time Blender or After Effects renders.
