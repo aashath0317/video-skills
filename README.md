@@ -59,11 +59,23 @@ In ChatGPT and Codex, choose a project folder and approve the commands when it a
 | "Make a **Combined** video for my booking app" | The 2D story, with real 3D objects only in the few scenes that need them |
 | "Make a Combined video for my booking app **with Blender**" | The same, with real glass, metal and marble |
 | "Make a 3D video **with Blender** for a blockchain brand, dark cyber look" | Whole scenes made in Blender |
+| "Make a **3D brand film** for my company, white look" | One camera flight through a 3D world that builds itself and ends in your logo |
 | "Make a **10 second logo promo** for my brand" (add your logo as an SVG) | Your logo, built by one idea that fits only your brand |
 | "Make this storyboard into a video" (add your files) | Your scenes, in your order |
 | "Change the end text to Try it free" | Only that text changes |
 
 It helps to add your logo, screenshots and brand colours.
+
+## 3D brand films
+
+For companies whose product is hard to show on a screen: logistics, energy, industry, building, finance, telecom, events. One small object in your brand colour travels through a quiet 3D world. Floors, cities, bridges and machines build themselves around it, and the way it took becomes your logo.
+
+- **Needs [Blender 5](https://www.blender.org/download/)** and a good graphics card.
+- **Three looks:** white, toy colours or dark. The white one was made as a full film; the other two were only tested with single pictures.
+- **Time:** 16 seconds took 34 minutes in Blender on an RTX 2080. You can see the whole flight as a quick grey preview first.
+- **In After Effects** the titles are live text. The 3D world is a finished clip.
+
+For an app or website, the 2D or Combined look explains it better.
 
 ## Logo promos
 
@@ -123,9 +135,10 @@ Download the zip again and run `install.cmd` (Mac: `install-mac.sh`). It keeps a
 | `easy-saas-film` | Makes the 2D and the Combined videos, and 3D videos with Blender |
 | `html-to-ae-video` | The engine for 3D |
 | `logo-promo` | Makes logo promos, logo animations, intros and outros |
+| `3d-brand-film` | Makes 3D company and event films with one flying camera (Blender) |
 
 - The skills are copied to `.claude\skills` and `.agents\skills` in your user folder.
-- Five finished sample films with invented brands and one Blender scene are inside. Every new video starts from one of them.
+- Six finished sample films with invented brands and one Blender scene are inside. Every new video starts from one of them.
 - The timing and layout numbers were measured on professional videos. Those videos are not included.
 - Work by others: [three.js](https://github.com/mrdoob/three.js) (MIT) and the typefaces [Inter](https://github.com/rsms/inter) and [DM Sans](https://github.com/googlefonts/dm-fonts) (OFL).
 

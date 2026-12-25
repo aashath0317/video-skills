@@ -1,0 +1,7 @@
+// node new.mjs <project folder>   starts a 3D brand film from the finished sample. Brings the renderer, sound, After Effects and Blender parts of the skill easy-saas-film, which must sit next to this skill
+import fs from"node:fs";import path from"node:path";import{fileURLToPath}from"node:url";import{spawnSync}from"node:child_process";
+const here=path.dirname(fileURLToPath(import.meta.url)),easy=path.join(here,"../../easy-saas-film"),to=process.argv[2];if(!to)throw Error("Give a project folder");if(!fs.existsSync(easy))throw Error("The skill easy-saas-film is missing next to 3d-brand-film: install it first");
+const r=spawnSync(process.execPath,[path.join(easy,"starter/new.mjs"),to,"--style=blender"],{encoding:"utf8"});if(r.status)throw Error(r.stderr);
+for(const f of["shot.py","view.py","sheet.py","looks.json"])fs.rmSync(path.join(to,"render3d",f),{force:true});fs.rmSync(path.join(to,"render3d.mjs"),{force:true});for(const f of["ae/cuts.mjs","ae/transitions.jsx","ae/turns.mjs","models.mjs","make3d.mjs","light.json"])fs.rmSync(path.join(to,f),{force:true});
+for(const f of["world.mjs","film.html","view3d.js","scenes.js","render3d/world.py","render3d/shot.py"])fs.copyFileSync(path.join(here,f),path.join(to,f));
+console.log(`started ${path.resolve(to)}\nNow: write FILM.md (references/story-and-flight.md), change render3d/shot.py and scenes.js, then node world.mjs --try=..., --move, and node world.mjs`);

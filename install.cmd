@@ -7,7 +7,7 @@ if not exist "%SRC%\mgd\SKILL.md" (
   if not "%1"=="/q" pause
   exit /b 1
 )
-for %%D in (.claude .agents) do for %%S in (mgd easy-saas-film html-to-ae-video logo-promo) do (
+for %%D in (.claude .agents) do for %%S in (mgd easy-saas-film html-to-ae-video logo-promo 3d-brand-film) do (
   if exist "%USERPROFILE%\%%D\skills\%%S\" robocopy "%USERPROFILE%\%%D\skills\%%S" "%OLD%\%%D\%%S" /E /NFL /NDL /NJH /NJS /NP >nul
   robocopy "%SRC%\%%S" "%USERPROFILE%\%%D\skills\%%S" /E /NFL /NDL /NJH /NJS /NP >nul
   if errorlevel 8 (

@@ -5,6 +5,8 @@ description: Turn a complex product (app, website, codebase, SaaS, API, AI tool)
 
 # Easy SaaS film
 
+**A 3D brand, company or event film with a flying camera? Load the skill `3d-brand-film` instead.**
+
 **Only the logo has to move (logo promo, logo animation, reveal, intro, outro, sting)? Load the skill `logo-promo` instead.**
 
 **This skill makes the 2D and the Combined videos, `mgd` makes the 3D ones.** If the user has not said which look they want, ask "2D, 3D or Combined?" first. 2D: carry on here. **Combined (2D storytelling, 3D only where it is needed): carry on here and read `references/combined.md`** before the shot list. 3D: load the skill `mgd` instead, unless the user wants it with Blender: then stay here. For Combined and 3D ask with it **"Blender or built-in 3D?"** (both are optional, the user picks) and read `references/blender-look.md` when it is Blender. When the user names this skill and says nothing about 3D, the look is 2D: do not ask.
