@@ -75,7 +75,7 @@ The starter brings `kit/` along; `references/toolkit.md` lists it. Motion rules 
 Follow `references/checks.md`. It is not optional: render, look at every scene at full size, run `check.mjs` and `alive.mjs`, compare with the shot list, and go through "Before you show it" in `references/quality.md`. Expect to do two or three rounds.
 
 ### 8. Sound and delivery
-No sound effects unless the user asks for them in this video; they add their own (`references/sound.md`). Mix with `kit/mix.mjs`, deliver a 1920x1080 MP4, and say plainly what is a placeholder (voice, music, photos, data).
+No sound effects unless the user asks for them in this video. When they do: `references/effects.md` (every visible action gets its real sound, evenly loud). Mix with `kit/mix.mjs`, deliver a 1920x1080 MP4, and say plainly what is a placeholder (voice, music, photos, data).
 
 ### 9. After Effects, in the same go
 **Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs`, `node ae/compare.mjs` and `node ae/render.mjs` from the starter (Windows and Mac). `references/after-effects.md` has the traps. 3D cyber films only: the transitions from the shot list go into `ae/transitions.json` before `make.mjs`; look at them with `node ae/cuts.mjs`. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.

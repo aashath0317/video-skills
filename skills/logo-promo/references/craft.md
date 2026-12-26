@@ -57,7 +57,7 @@ Flat is fine for toys. When the user wants it richer: a dark ground with one lar
 
 ## Music and sound
 - Generated music does not follow second marks. Make it first, measure its hits, then **move its start** so that its strongest beats fall on your big moments (the bull film: a steady guitar pulse with one final stab; started 1.4 s late, three beats hit the throw, the fall and the push). Silence before it is good: the first sounds are the actor's.
-- Effects only when the user wants them. One sound per action, its loudest moment on the frame of the action: breath, scrape, run, hit, spin, one pop per letter (each a little higher), brake, landing, one voice sound, a rush at the end. ElevenLabs effects: about 1.5 credits a second through the connected account; the price tool says more than is charged.
+- Effects only when the user wants them. Place and level them with `kit/effects.py` (`references/effects.md` of the skill `easy-saas-film`); real sounds for real things, cartoon sounds only for a cartoon character. One sound per action, its loudest moment on the frame of the action: breath, scrape, run, hit, spin, one pop per letter (each a little higher), brake, landing, one voice sound, a rush at the end. ElevenLabs effects: about 1.5 credits a second through the connected account; the price tool says more than is charged.
 - Soft sounds from the first frame on, or the film seems broken.
 
 ## Music

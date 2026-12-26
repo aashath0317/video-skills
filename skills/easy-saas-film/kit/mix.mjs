@@ -1,5 +1,6 @@
 // node mix.mjs mix.json [--stems DIR]  -> joins picture, voice, music and effects. All times in FRAMES at 25 fps.
 // {"video":"film.mp4","out":"final.mp4","len":1500,"voice":[{"file":"v1.wav","at":10}],"music":{"file":"m.wav","gain":-6,"in":0,"duck":5,"gaps":[[300,340]]},"fx":[{"file":"click.wav","at":250,"gain":-14}]}
+// kit/effects.py writes the fx part itself: all effects in one file, "cues" names the list of the single ones for After Effects.
 // fx: use {"file","at","under":10} to set an effect 10 dB under the voice and put its loudest moment ON frame "at" (best). {"gain"} sets a plain level and starts the file at "at".
 import{execFileSync,spawnSync}from"node:child_process";import fs from"node:fs";
 const m=JSON.parse(fs.readFileSync(process.argv[2],"utf8")),I=[],F=[],s=f=>f/25,len=s(m.len);const add=f=>{I.push("-i",f);return I.length/2-1};
@@ -14,7 +15,7 @@ if(m.music){const k=add(m.music.file),g=(m.music.gaps||[]).map(([a,b])=>`volume=
 // --stems DIR: also write the ducked music as its own file and a cue list, for After Effects
 const st=process.argv.indexOf("--stems");if(st>0){const d=process.argv[st+1];fs.mkdirSync(d,{recursive:true});if(m.music){execFileSync("ffmpeg",["-v","error","-y",...I,"-filter_complex",F.filter(x=>!/\[x\d+\]$/.test(x)).map(x=>x.replace(",asplit=2[vo][key]","[key]")).join(";"),"-map",parts[parts.length-(m.fx||[]).length-1],"-t",String(len),"-c:a","pcm_s16le",d+"/music_ducked.wav"],{stdio:"inherit"})}
 if(m.music){const got=+execFileSync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",d+"/music_ducked.wav"],{encoding:"utf8"});if(Math.abs(got-len)>.05)throw new Error(`music_ducked.wav is ${got} s, the film is ${len} s`)}
-fs.writeFileSync(d+"/cues.json",JSON.stringify({voice:m.voice||[],fx:m.fx||[],music:m.music?"music_ducked.wav":null},null,1))}
+fs.writeFileSync(d+"/cues.json",JSON.stringify({voice:m.voice||[],fx:(m.fx||[]).flatMap(x=>x.cues?JSON.parse(fs.readFileSync(x.cues,"utf8")):[x]),music:m.music?"music_ducked.wav":null},null,1))}
 F.push(`${parts.join("")}amix=inputs=${parts.length}:normalize=0:dropout_transition=0[mix]`);const wav=m.out.replace(/\.\w+$/,"")+"_mix.wav";execFileSync("ffmpeg",["-v","error","-y",...I,"-filter_complex",F.join(";"),"-map","[mix]","-t",String(len),"-c:a","pcm_s24le",wav],{stdio:"inherit"});
 const T="I=-16:TP=-1.5:LRA=9",j=spawnSync("ffmpeg",["-hide_banner","-i",wav,"-af",`loudnorm=${T}:print_format=json`,"-f","null","-"],{encoding:"utf8"}).stderr,q=JSON.parse(j.slice(j.lastIndexOf("{"),j.lastIndexOf("}")+1));
 execFileSync("ffmpeg",["-v","error","-y","-i",m.video,"-i",wav,"-map","0:v","-map","1:a","-c:v","copy","-af",`loudnorm=${T}:measured_I=${q.input_i}:measured_TP=${q.input_tp}:measured_LRA=${q.input_lra}:measured_thresh=${q.input_thresh}:offset=${q.target_offset}:linear=true,aresample=48000`,"-c:a","aac","-b:a","256k","-movflags","+faststart","-shortest",m.out],{stdio:"inherit"});

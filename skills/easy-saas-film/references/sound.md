@@ -1,6 +1,6 @@
 # Sound
 
-**No sound effects unless the user asks for them in this video**. Do not choose, make, generate or place any. Deliver voice and music; the user adds effects in After Effects. Say in the delivery message that there are none. Everything about effects below applies only when they are asked for.
+**No sound effects unless the user asks for them in this video**. Do not choose, make, generate or place any. Deliver voice and music; the user adds effects in After Effects. Say in the delivery message that there are none, and that you can add them. When they are asked for: `references/effects.md`.
 
 Work in this order: voice, picture cut to the voice, music, effects, mix.
 
@@ -47,30 +47,9 @@ Then place the lines: each scene starts about 4 frames before its first word. Se
 - The voice should be 4-9 dB above the music in EVERY scene, not only on average (check while it speaks).
 - Licence: read the user's plan first. On Starter the terms (Oct 2026) say individual use only, no film, TV or radio, no release on music streaming services. Tell the user before client work.
 
-## Effects (measured in 12 films)
-**Few and small.** 71 clear separate sounds in 12 films: 0-16 in each, usually 1-9. About 7 in 10 are soft pops and small clicks, the rest whooshes and short tones. Films without a voice, or with real objects in them, use more.
-
-| Where | Sound | Seen in |
-|---|---|---|
-| A click, "Send", a button that changes | small dry click, or a pop as the new state appears | 5 films |
-| Something lands, drops in or joins a row | one soft pop each, same family | 3 films |
-| Words that snap in one at a time | a light tick per word | 2 films |
-| Something big passes or sweeps across | one airy whoosh | 4 films |
-| A real object (printer, old software) | its own sound, quiet | 2 films |
-| **After a cut** | a soft LOW thump, strongest 2-6 frames AFTER the cut | average of 241 cuts: +4.5 dB below 90 Hz, clearly above chance |
-
-- **Do not put a rising whoosh before every cut.** On average the sound does not rise before cuts in these films.
-- Not every cut gets a thump: choose the 4-7 strongest.
-- Level: 6-14 dB under the voice for pops and clicks, a little more for thumps and whooshes. If you notice an effect as an effect, turn it down.
-- One family: same softness and room for all. No cartoon sounds, no beeps, no typing noise under a voice.
-- Sync to the frame where the state changes or the thing touches down, not where the move starts.
-
-Connected account first: `creative_generate_in_flow` with `node_type` `sfx`, `model_id` `eleven_text_to_sound_v3`, one short literal description each. With a key: `node kit/sfx.mjs sfx.json OUT --dry`, then without `--dry`: makes them with ElevenLabs (credits, ask first). 5 to 7 sounds are enough for a film; use each one again.
-- Price seen: about 10 credits per second of sound, so the 7 default sounds cost about 52. The tool prints the cost of each and stops at `--max` (300).
-- In `mix.json` place effects with `{"file","at","under"}`: `at` is the frame of the HIT (many files hit 0.05-0.2 s after they start; the mixer lines this up) and `under` is how many dB below the voice.
-- Starting levels that were used for Tallo: click 6, landing 8, pop 10-11, whoosh 10-13, tick and chime 12, thump 4 (it is so low that small speakers hardly play it).
-- Do not sound every small thing: in a list of five ticks, sound only the one that matters. Tallo has 16 effects in 46 s, the most any of the 12 films had. Fewer is fine.
-- Check: mix once without effects and once with them; the difference is the effects alone. Confirm each hit is on its frame, then transcribe again.
+## Effects
+When the user asks for effects, follow `references/effects.md`: every visible action gets its real sound, on its frame, on one loudness scale (`kit/effects.py`). It is the way the user approved.
+What 12 measured films do is much less (1 to 9 small clicks and pops each, a soft low thump 2 to 6 frames after a strong cut); the user found that too little.
 
 ## Mix
 `node kit/mix.mjs mix.json` (see the file's header). Target -16 LUFS, true peak -1.5 dB or lower. **Always do this test before sending:** transcribe the finished mix, line by line. Every word must be recognised. Loudness alone proves nothing: a film with 11 silent lines once passed the loudness check. If words are missing, first check the line files are not silent, then turn the music down 2 dB.

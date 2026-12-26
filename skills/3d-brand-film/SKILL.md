@@ -35,7 +35,7 @@ Needs next to it: the skills `easy-saas-film` and `html-to-ae-video`, **Blender 
 
 ## More rules
 - Simple words, finished videos, no lessons. After the look question go straight on to After Effects.
-- Voice, music and effects through the connected ElevenLabs account: price first, wait for the yes. **No sound effects unless they ask.**
+- Voice, music and effects through the connected ElevenLabs account: price first, wait for the yes. **No sound effects unless they ask**; then follow `references/effects.md` of the skill `easy-saas-film` (every visible action gets its real sound; `kit/effects.py` is in every project).
 - A rendered 3D logo stays as it is to the last picture: never fade a flat one over it, the shades jump.
 - Keep the Blender quality (48 samples or more for this style); Blender and After Effects never render together.
 - After Effects stays open, never close it or touch other projects. A project the user has opened is theirs: change inside it.

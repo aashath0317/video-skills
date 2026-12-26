@@ -19,6 +19,7 @@ node kit/encode.mjs frames film.mp4                      always this, not plain 
 node kit/check.mjs film.html frames                      then kit/sheet.mjs, kit/mix.mjs
 node kit/look.mjs frames out.jpg 45 118 170 215          chosen frames, large, two per row
 node kit/voice.mjs / node kit/sfx.mjs                    voice and effects with ElevenLabs (credits; both have --dry)
+<python> kit/effects.py look | get                       sound effects: check and download the raw sounds; sfx.py (from kit/effects-example.py) places, levels and mixes them (references/effects.md)
 ```
 
 **Final render: `--scale 4.5` into its own folder**, then `encode.mjs` shrinks it to 1920x1080. Chrome rounds positions to whole pixels, so slow moves tremble at `--scale 1.5` (0.48 px measured; 0.02 px this way). Use 1.5 only for checks. Place moving things with `F.at`, `F.cam` or a transform, never by animating `left`/`top`.
