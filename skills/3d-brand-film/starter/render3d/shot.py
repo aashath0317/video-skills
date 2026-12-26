@@ -115,12 +115,14 @@ name, wide = text3("lanea", 5.2, mat("satin", "ink"), .32); X0 = C[0] + RR + 1.9
 for i, (o, x) in enumerate(name):
     p = V3((X0 + x, base_y, 0)); a = e_land - 10 + i * 3.5; o.location = p; o.rotation_mode = "XYZ"
     move(o, "location", [(a, p + V3((0, -.4, -9))), (a + 20, p)]); move(o, "rotation_euler", [(a, (0, -1.7, 0)), (a + 22, (0, 0, 0))]); seen(o, int(a))
-bits(lambda n: place(n) + V3((3, 0, -1)), 110, 20, 300)
+air = bits(lambda n: place(n) + V3((3, 0, -1)), 110, 20, 300)
 
 # ---------- one flight ----------
 rel = lambda n, a, b: (tuple(place(n) + V3(a)), tuple(place(n) + V3(b))); mx = (C[0] - RR + X0 + wide) / 2
 keys = [(0, (.9, 2.1, 1.7), (0, 1.9, -2.6), 38), (16, *rel(16, (-1.2, .5, 4.2), (.2, 0, -.6)), 36), (36, *rel(36, (-4.4, 2.6, 6.4), (1.2, .4, -.3)), 32), (70, *rel(70, (-6.6, 2.8, 4.3), (4, .7, -.8)), 27), (104, *rel(104, (-5.6, 1.5, 2.6), (6, 1.0, -.6)), 25), (138, *rel(138, (1.5, 5.4, 9.5), (.8, -.2, -1.2)), 30), (172, *rel(172, (3, 3.2, 15), (3, 1.4, 0)), 28), (204, *rel(204, (-7.5, 3.2, 6), (7, .9, 0)), 26), (228, *rel(228, (-5.6, 1.5, .5), (6, .5, 0)), 24), (248, *rel(248, (-5.2, 1.4, .9), (6, 0, 0)), 25), (266, *rel(266, (-5.4, 2.7, 5.4), (4.5, .3, -1)), 26), (288, *rel(288, (-4, 3.4, 13), (3.5, 2, 0)), 30), (328, (mx - 3.5, C[1] + 1.2, 17), (mx - .8, C[1], 0), 28), (END, (mx - .3, C[1] + .15, 18.6), (mx - .3, C[1] - .1, 0), 28.5)]
-flight(keys, 0, END); follow_light(place, 0, END, power=1100 if LOOK != "dark" else 2600)
+flight(keys, 0, END, soft=[(80, .035), (130, .02), (290, .02), (330, .035)], focus=place);   # the leader is sharp; less blur where the place itself is the picture (bridge, clock)
+follow_light(place, 0, END, power=1100 if LOOK != "dark" else 2600)
 if LOOK == "dark": follow_light(place, 0, END, (9, 5, -9), (3, 9), 2600, P["brand"])
+for a, b, x in ((36, 80, .58), (88, 123, .58), (148, 198, .6), (231, 263, .04), (264, 296, .04)): behind_title(air, (x, x + .38, .7, .93), a, b)   # nothing floats behind the titles of scenes.js
 print("KEY TIMES clock", f, "end", e_land, "way", round(way.len, 1), "objects", len(bpy.data.objects))
 draw(s, frames, where, os.environ.get("QUICK") == "1")

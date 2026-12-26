@@ -60,12 +60,12 @@ join(boxes, "city"); [join(l, "city lamps") for l in lamps if l]
 fog = bpy.data.materials.new("air"); fog.use_nodes = True
 world([(0, "#010304"), (.5, "#050f1c"), (.56, "#0c2a4a"), (.7, "#02060e"), (1, "#02060a")], .7)
 panel((-6, 8, -9), (4, 0, 0), (12, 2), 1300, TEAL); panel((22, 6, -8), (12, 0, 0), (2.5, 9), 2300, BLUE); panel((5, 9, 9), (7, 0, 0), (9, 3), 700, "#eef8ff"); panel((21, 6.5, 6), (13, 0, 0), (1.6, 6), 1300, "#ffe6c0"); panel((6, 1.6, -7), (6, 0, 0), (22, 1.3), 170, "#1b8fd0")
-cam = camera((0, 1, 8), (0, 0, 0), 42); cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 1.1
+cam = camera((0, 1, 8), (0, 0, 0), 42); SOFT = .035   # focus blur, see focus_on in bl_look.py
 C = [(0, (-2.6, .75, 5.2), (.4, .1, 0)), (62, (7.2, 2.1, 9.6), (7.4, .1, 0)), (134, (9.6, 1.5, 11.2), (10.3, 1.0, 0))]
 for n in range(0, END + 1):
     u = smooth(n / 74) if n < 74 else 1; w = smooth((n - 40) / 94); lerp = lambda a, b, t: Vector(a).lerp(Vector(b), t); p = lerp(lerp(C[0][1], C[1][1], u), C[2][1], w); q = lerp(lerp(C[0][2], C[1][2], u), C[2][2], w)
-    f = (q - p).normalized(); r = f.cross(Vector((0, 1, 0))).normalized(); cam.location = p; cam.rotation_quaternion = Matrix((r, r.cross(f), -f)).transposed().to_quaternion(); focus = lerp((0, 0, 1), (N * GAP - GAP, 0, 1.2), smooth(n / 70)); cam.data.dof.focus_distance = max(1, (focus - p).dot(f))
-    cam.keyframe_insert("location", frame=n); cam.keyframe_insert("rotation_quaternion", frame=n); cam.data.dof.keyframe_insert("focus_distance", frame=n)
+    f = (q - p).normalized(); r = f.cross(Vector((0, 1, 0))).normalized(); cam.location = p; cam.rotation_quaternion = Matrix((r, r.cross(f), -f)).transposed().to_quaternion(); focus = lerp((0, 0, 1), (N * GAP - GAP, 0, 1.2), smooth(n / 70)); focus_on(cam, focus, SOFT, n)
+    cam.keyframe_insert("location", frame=n); cam.keyframe_insert("rotation_quaternion", frame=n)
 one = "-" not in A[0]; F = [int(x) for x in A[0].split(",")] if one else range(int(A[0].split("-")[0]), int(A[0].split("-")[1]) + 1); out = H + ("/try" if one else "/pass/shot"); os.makedirs(out, exist_ok=True); t = time.time()
 for n in F: s.frame_set(n); s.render.filepath = f"{out}/{'shot_' if one else ''}{n:04d}.png"; bpy.ops.render.render(write_still=True)
 print(f"DONE shot {len(F)} frames {time.time() - t:.1f} s")

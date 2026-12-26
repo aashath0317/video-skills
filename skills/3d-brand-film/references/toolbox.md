@@ -15,14 +15,15 @@ Units: 1 = one floor tile, y up, flight towards +x, viewer at +z. All frames at 
 | `join(parts)`, `master(o)`, `fresh(copy(o, at, turn, size))` | one object out of many; keep one hidden, place hundreds: copies cost nearly nothing |
 | `bits(where, n, a, b)` | small things in the air: speed and depth |
 | `move(o, path, [(frame, value)], ease)`, `bake(o, path, fn, a, b)`, `seen(o, a, b)` | movement with few keys, movement from a function, on and off |
-| `flight([(frame, place, look, lens)], a, b, sway, stop)` | the camera. `stop` small = more blur |
+| `flight([(frame, place, look, lens)], a, b, sway, soft, focus)` | the camera. `focus` = the sharp thing, `f(n)` or `[(frame, place)]`: pass the leader's `place`, because the camera looks ahead of it. `soft` = focus blur, a number or `[(frame, value)]` |
+| `behind_title(things, box, a, b)` | takes floating bits and crowds away behind a title (tiny specks stay). After `flight`, before `draw` |
 | `blinds(at, look)` | window light with soft bars for calm rooms |
 | `draw(s, frames, where, quick)` | last line of every `shot.py` |
 
 New things (a turbine, a ship, a phone): build them from `box`, `ring`, `sweep`, `join`, 20 to 60 parts, every side designed; or load a model file the user gives. Then give the parts to `assemble`.
 
 ## Good order in `shot.py`
-the way and its timetable (`T`, `ride`, `when`) → the leader → the line → places → logo → `flight` → `draw`. **Time everything from the leader** (`x_at(x) - 20`), never with fixed frames: then the story can be made faster or slower in one line.
+the way and its timetable (`T`, `ride`, `when`) → the leader → the line → places → logo → `flight` → `behind_title` → `draw`. **Time everything from the leader** (`x_at(x) - 20`), never with fixed frames: then the story can be made faster or slower in one line.
 
 ## Traps
 - The last road plates and the logo ring show their *edge* from the front: give the edge the brand colour there.

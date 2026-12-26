@@ -130,6 +130,41 @@ def camera(at, look, lens=50):
     d = bpy.data.cameras.new("cam"); o = bpy.data.objects.new("cam", d); bpy.context.collection.objects.link(o); bpy.context.scene.camera = o; d.lens = lens; o.location = at
     o.rotation_mode = "QUATERNION"; f = (Vector(look) - Vector(at)).normalized(); x = f.cross(Vector((0, 1, 0))).normalized(); o.rotation_quaternion = Matrix((x, x.cross(f), -f)).transposed().to_quaternion(); return o
 
+def glide(keys):
+    """[(frame, value or place)] -> f(n): rests on every key and moves softly to the next. For the focus: two keys 8 to 12 frames apart, the second on the spoken word."""
+    K = [(f, Vector(v) if hasattr(v, "__len__") else v) for f, v in keys]
+    def at(n):
+        if n <= K[0][0]: return K[0][1]
+        for (a, p), (b, q) in zip(K, K[1:]):
+            if n < b: t = (n - a) / (b - a); t = t * t * t * (t * (6 * t - 15) + 10); return p + (q - p) * t
+        return K[-1][1]
+    return at
+def focus_on(cam, place, soft=.035, frame=None):
+    """Sharp at place; soft = how wide a far point smears, as a part of the picture's width, so it looks the same at every distance and lens. 0 = everything sharp. Call it after the camera stands."""
+    d = max(.3, (Vector(place) - cam.location).dot(cam.rotation_quaternion @ Vector((0, 0, -1)))); D = cam.data.dof; D.use_dof = True; D.aperture_blades = 0
+    D.focus_distance = d; D.aperture_fstop = cam.data.lens ** 2 * .001 / (max(.0005, soft) * d * 36)
+    if frame is not None: D.keyframe_insert("focus_distance", frame=frame); D.keyframe_insert("aperture_fstop", frame=frame)
+def behind_title(things, box, a, b, k=.55, small=.012):
+    """Takes away those of things that come into box (x0, x1, y0, y1 as parts of the picture, y from below) between frames a and b. k = how much of their size counts. Specks narrower than small (a part of the picture) stay: they do not disturb. For crowds and floating bits, never for the ground or a place."""
+    from bpy_extras.object_utils import world_to_camera_view as see
+    s = bpy.context.scene; r = s.render.resolution_x / s.render.resolution_y; bad = set(); out = set(); names = {o.name for o in things}
+    for n in range(int(a), int(b) + 1, 5):
+        s.frame_set(n)
+        for o in things:
+            if o in bad or o.type not in ("MESH", "CURVE") or o.hide_render: continue
+            c = o.matrix_world @ (sum((Vector(v) for v in o.bound_box), Vector()) / 8); q = see(s, s.camera, c)
+            if q.z <= 0: continue
+            m = abs(see(s, s.camera, c + s.camera.matrix_world.to_3x3() @ Vector((max(o.dimensions) / 2, 0, 0))).x - q.x)
+            if m * 2 < small: continue
+            m *= k
+            if box[0] - m < q.x < box[1] + m and box[2] - m * r < q.y < box[3] + m * r: bad.add(o)
+    for o in bad:   # one thing made of parts goes as a whole
+        while o.parent and o.parent.name in names: o = o.parent
+        out |= {o, *o.children_recursive}
+    for o in out:
+        for c in list(o.users_collection): c.objects.unlink(o)
+    print("behind the title:", len(bad), "of", len(names), "taken away")
+
 def clean():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 

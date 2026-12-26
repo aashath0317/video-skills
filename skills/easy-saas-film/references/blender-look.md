@@ -27,6 +27,18 @@ Learned by eye from professional 3D films. When the user gives references, take 
 - **Cyber (`cyber`):** nearly black room, one bright edge colour and one deeper one, gold or steel as the second material, glass with light inside, shiny black floor that mirrors, background blocks out of focus. Leave a dark, calm area for the title.
 - Glass needs something bright behind or beside it, or it is black.
 
+## Focus blur (`focus_on`, `glide`, `behind_title` in `bl_look.py`)
+The approved amount comes from a 60 s film shown at three strengths: the first version was rejected as far too blurred, a quarter of it was approved (2026-12-26).
+- **One sharp thing at a time.** `focus_on(cam, place, soft, frame)` on every frame, after the camera is placed. Focus on the thing, not on the point the camera looks at.
+- **Soft, but still recognisable.** The test: cover the main object. Can you still say what the things behind it are? Yes: right. Only coloured spots: too much. No difference to `soft=0`: too little.
+- `soft` is a part of the picture's width, so it means the same at every distance and lens. **`.035` is the approved amount** for objects and rooms, `.02` for wide views where the size is the message. Above `.05` only for a moment, never for a whole scene.
+- **Names, labels, faces and screens the viewer should read are sharp while they are the subject.** Two things to read at the same time stand at the same distance.
+- **The focus moves with the voice:** `glide([(word - 10, here), (word, there)])`, 8 to 12 frames, there on the word. Never let the main object go fully soft as an effect.
+- **Less blur shows what lies behind a title.** `behind_title(bits, (x0, x1, y0, y1), from, to)` takes floating things away there; look at the title's first, middle and last frame.
+- It is in the picture: After Effects cannot take it away. Show test pictures before the long render, and when the user asks for "strong" blur, show two strengths side by side.
+- Objects in a 2D story (`view.py`) have no focus blur on purpose: flat drawings are sharp, so soft objects beside them look like a fault.
+- Motion blur is something else (fast things smear) and stays on. Focus blur costs about 2 % time, motion blur about 9 %.
+
 ## Faults already made once
 - **Words showed through the back of an object** (the user saw it): a clip cannot cover a live layer. `view3d.jsx` hides a face that has turned away. A sample every 1.5 s misses it: use `turns.mjs`.
 - Front lights showed as hard white patches on the logo and the black screen frame: third value of `_rig` `false`.

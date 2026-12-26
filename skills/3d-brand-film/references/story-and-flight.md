@@ -38,6 +38,7 @@ Written as keys relative to the leader (`rel(frame, offset, look)`), one curved 
 - Change the side and height at every place: behind and low, side and far, above, straight behind.
 - Distances from the leader: close 3 to 5, travel 6 to 8, wide 13 to 18. Lens 24 to 30 in flight, 35 to 45 for close things and calm.
 - Look **ahead** of the leader (3 to 7 units), so it stays in the left or lower third and we see what is being built.
+- **Focus blur:** the leader is always sharp (`flight(..., focus=place)`; the camera looks ahead of it, so without this it goes soft). `soft=.035` close and calm, `.02` where the place itself is the picture (a clock, a bridge, a skyline): at `.035` the clock lost its marks. The place must stay recognisable. All rules: "Focus blur" in `easy-saas-film/references/blender-look.md`.
 - No two hard turns within a second. Slow down into the logo over 2 s, then creep.
 
 ## Words

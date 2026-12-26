@@ -183,11 +183,12 @@ def bits(where, n=70, a=0, b=250, spread=(16, 7, 12), size=.09):
     """Small things in the air along the flight: cubes, plus signs, frames. They give speed and depth. where(n) = middle at a frame."""
     br, dp, wh = mat("satin", "brand", spec=.2), mat("satin", "deep"), mat("satin", "body"); s = size
     K = [solid(box((s, s, s), wh, r=.01)), join([box((s * 2, s * .3, s * .3), br, r=.005), box((s * .3, s * 2, s * .3), br, r=.005)], "plus"), join([box((s * 3, s * .16, s * .16), dp, (0, y * s * 1.5, 0), .002, 1) for y in (-1, 1)] + [box((s * .16, s * 3, s * .16), dp, (x * s * 1.5, 0, 0), .002, 1) for x in (-1, 1)], "frame")]
-    [master(k) for k in K]
+    [master(k) for k in K]; L = []
     for i in range(n):
         f = a + (b - a) * (i + R.random()) / n; c = V3(where(f)); u = V3([R.uniform(-1, 1) * q for q in spread]); u.y = abs(u.y) + .5
         if abs(u.z) < 1.6: u.z = 1.6 * (1 if u.z >= 0 else -1)
-        o = fresh(copy(R.choice(K), c + u, [R.uniform(0, 3) for _ in range(3)], R.uniform(.6, 1.6))); r = V3(o.rotation_euler); move(o, "rotation_euler", [(f - 40, r), (f + 40, r + V3([R.uniform(-2, 2) for _ in range(3)]))], "LINEAR"); move(o, "location", [(f - 40, c + u), (f + 40, c + u + V3((0, R.uniform(.2, .9), 0)))], "LINEAR")
+        o = fresh(copy(R.choice(K), c + u, [R.uniform(0, 3) for _ in range(3)], R.uniform(.6, 1.6))); r = V3(o.rotation_euler); move(o, "rotation_euler", [(f - 40, r), (f + 40, r + V3([R.uniform(-2, 2) for _ in range(3)]))], "LINEAR"); move(o, "location", [(f - 40, c + u), (f + 40, c + u + V3((0, R.uniform(.2, .9), 0)))], "LINEAR"); L.append(o)
+    return L
 
 # ---------- the line that leads the film ----------
 class Line:
@@ -225,15 +226,17 @@ def road(line, layers, when, d0=0, d1=None, piece=.8, drop=1.4, dur=11):
     return L
 
 # ---------- the camera: one flight ----------
-def flight(keys, a, b, sway=.05, stop=2.2):
-    """keys [(frame, place, look at, lens)] one unbroken flight through all keys. sway = a little life, 0 for none. stop = depth of field (small = more blur); focus stays on what you look at."""
-    o = camera(keys[0][1], keys[0][2], keys[0][3]); d = o.data; d.clip_end = 2000; d.dof.use_dof = stop > 0; d.dof.aperture_fstop = stop or 1; q0 = None
+SOFT = .035
+def flight(keys, a, b, sway=.05, soft=SOFT, focus=None):
+    """keys [(frame, place, look at, lens)] one unbroken flight through all keys. sway = a little life, 0 for none. soft = focus blur (see focus_on in bl_look.py), a number or [(frame, value)]. focus = the sharp thing: f(n) or [(frame, place)], usually the leader; without it the place you look at."""
+    fo = focus if callable(focus) or not focus else glide(focus); so = glide(soft) if isinstance(soft, (list, tuple)) else soft if callable(soft) else lambda n: soft
+    o = camera(keys[0][1], keys[0][2], keys[0][3]); d = o.data; d.clip_end = 2000; q0 = None
     for n in range(a, b + 1):
         w = lambda k: sway * (math.sin(n * .037 * k + k) + .5 * math.sin(n * .083 * k + 2 * k)); hold = smooth((keys[-1][0] - n) / 50); p = track([(k[0], tuple(k[1])) for k in keys], n) + V3((w(1), w(1.3), w(.8))) * hold; l = track([(k[0], tuple(k[2])) for k in keys], n)
         f = (l - p).normalized(); r = f.cross(V3((0, 1, 0))).normalized(); q = Matrix((r, r.cross(f), -f)).transposed().to_quaternion()
         if q0 and q.dot(q0) < 0: q.negate()
-        q0 = q; o.location = p; o.rotation_quaternion = q; d.lens = track([(k[0], k[3]) for k in keys], n); d.dof.focus_distance = max(.5, (l - p).length)
-        o.keyframe_insert("location", frame=n); o.keyframe_insert("rotation_quaternion", frame=n); d.keyframe_insert("lens", frame=n); d.dof.keyframe_insert("focus_distance", frame=n)
+        q0 = q; o.location = p; o.rotation_quaternion = q; d.lens = track([(k[0], k[3]) for k in keys], n); focus_on(o, fo(n) if fo else l, so(n), n)
+        o.keyframe_insert("location", frame=n); o.keyframe_insert("rotation_quaternion", frame=n); d.keyframe_insert("lens", frame=n)
     for c in curves(o) + curves(d):
         for k in c.keyframe_points: k.interpolation = "LINEAR"
     return o

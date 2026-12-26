@@ -28,6 +28,7 @@ Needs next to it: the skills `easy-saas-film` and `html-to-ae-video`, **Blender 
 - **Every place builds itself**, just before the leader arrives. Nothing important is simply standing there, nothing arrives after the camera has passed.
 - **No cut** in a film up to 20 s, at most one every 6 to 8 s in a longer one, and then hidden (through a hole, behind a wall, white or dark filling the picture).
 - **One colour.** Take the brand colour away: is the rest grey, white or one ground colour? Good. A second bright colour only when the logo has two.
+- **Focus:** the leader is sharp in every picture, and what is behind it is soft but you can still say what it is.
 - The camera is moving on nearly every frame and slows down for the logo, which stands for at least 2 s.
 - Words: 2 to 6 per place, on the empty sky, never over the busy part.
 - The picture is never empty on one half for more than half a second: something is rising, passing the lens or far away in the haze.

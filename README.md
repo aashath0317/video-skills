@@ -77,6 +77,8 @@ For companies whose product is hard to show on a screen: logistics, energy, indu
 
 For an app or website, the 2D or Combined look explains it better.
 
+**Focus blur:** in Blender films the main object is sharp, and the background is soft but still easy to recognise. Want another amount? Say "less blur" or "more blur". It is part of the Blender pictures, so changing it later means drawing them again.
+
 ## Logo promos
 
 A logo promo is not a small product video. One character or object from your brand's world builds the logo.
