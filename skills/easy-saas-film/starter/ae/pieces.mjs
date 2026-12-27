@@ -1,0 +1,18 @@
+// node ae/pieces.mjs [--size 60] [--mb 46] [--again 396-420]   the final video on a computer with little free memory: After Effects renders one short piece after another, every piece is checked for black pictures.
+// Finished pieces are kept until the video is ready; a stopped run continues. --to 120: only the first pictures, as a test, without a video. --again a-b renders the pieces that hold these frames once more. The project must not change in between.
+import fs from"node:fs";import path from"node:path";import{fit,report}from"../kit/size.mjs";import{run,frames,ae,noBlender,bigTemp,MAC}from"./ae.mjs";import{progress}from"../kit/progress.mjs";import{LEN,AEP,MP4,MASTER}from"./film.mjs";
+if(MAC)throw Error("Only for Windows. On a Mac: node ae/render.mjs --parts 1");
+const o=(k,d)=>{const i=process.argv.indexOf("--"+k);return i<0?d:process.argv[i+1]},SIZE=+o("size",60),mb=+o("mb",46),abs=bigTemp("ae/pieces",LEN),D=abs.replace(/\/$/,""),A=ae().render,TO=Math.min(LEN,+o("to",LEN)),ag=o("again","").split("-").map(Number);
+fs.mkdirSync(D,{recursive:true});const mark=D+"/.of",stamp=String(fs.statSync(AEP).mtimeMs);if(!fs.existsSync(mark)||fs.readFileSync(mark,"utf8")!==stamp){for(const f of fs.readdirSync(D))if(/^p\d+\.(avi|part\.avi)$/.test(f))fs.unlinkSync(D+"/"+f);fs.copyFileSync(AEP,D+"/c.aep");fs.writeFileSync(mark,stamp)}
+const name=a=>`${D}/p${String(a).padStart(5,"0")}.avi`,P=[];for(let a=0;a<TO;a+=SIZE)P.push([a,Math.min(TO,a+SIZE)-1]);
+if(ag.length===2)for(const[a,b]of P)if(b>=ag[0]&&a<=ag[1]&&fs.existsSync(name(a)))fs.unlinkSync(name(a));
+let done=0,now=0;for(const[a,b]of P)if(fs.existsSync(name(a)))done+=b-a+1;
+const live=progress({film:MP4.replace(/^.*[\\/]|\.\w+$/g,""),job:"After Effects is making the final video",total:TO,count:()=>done+now});live.go?.();
+const black=async f=>/pblack/.test((await run("ffmpeg",["-hide_banner","-nostats","-i",f,"-vf","blackframe=amount=95:threshold=20","-an","-f","null","-"])).out);
+async function piece(a,b,out,depth=0){for(let t=0;t<2;t++){now=0;await noBlender();const r=await run(A,["-project",abs+"c.aep","-comp",MASTER,"-s",a,"-e",b,"-RStemplate","Best Settings","-OMtemplate","Lossless","-mfr","OFF","100","-output",out].map(String),q=>now=new Set(q.match(/\(\d+\)(?=: \d+ Sec)/g)||[]).size);
+  const ok=!/run out of memory|cannot complete/i.test(r.out)&&fs.existsSync(out)&&await frames(out)===b-a+1&&!await black(out);if(ok)return;console.log(`piece ${a}-${b}: not complete, once more`)}
+ if(depth>2||b-a<8)throw Error(`After Effects cannot render ${a} to ${b}`);const m=(a+b)>>1,x=out.replace(/\.avi$/,"a.avi"),y=out.replace(/\.avi$/,"b.avi");await piece(a,m,x,depth+1);await piece(m+1,b,y,depth+1);fs.writeFileSync(D+"/two.txt",`file '${path.basename(x)}'\nfile '${path.basename(y)}'\n`);await run("ffmpeg",["-v","error","-y","-f","concat","-safe","0","-i",D+"/two.txt","-c","copy",out])}
+const t0=Date.now();for(const[a,b]of P){if(fs.existsSync(name(a)))continue;const tmp=abs+path.basename(name(a)).replace(".avi",".part.avi");await piece(a,b,tmp);fs.renameSync(tmp,name(a));done+=b-a+1;now=0;console.log(`${b+1} of ${LEN} pictures, ${((Date.now()-t0)/60000).toFixed(1)} min`)}
+if(TO<LEN){console.log(`test: ${P.length} pieces are complete in ${D}`);live.end();process.exit(0)}
+live.finishing?.();fs.writeFileSync(D+"/l.txt",P.map(([a])=>`file '${path.basename(name(a))}'`).join("\n"));fit({input:["-f","concat","-safe","0","-i",D+"/l.txt"],out:MP4,sound:"film.mp4",len:LEN/25,mb,flat:false});
+const n=await frames(MP4);if(n!==LEN)throw Error(`${MP4} has ${n} of ${LEN} frames`);console.log(report(MP4).text);live.end();fs.rmSync(D,{recursive:true,force:true});

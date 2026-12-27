@@ -6,6 +6,7 @@
 import fs from"node:fs";import path from"node:path";import os from"node:os";import crypto from"node:crypto";import{spawn,spawnSync}from"node:child_process";import{pathToFileURL}from"node:url";
 const a=process.argv.slice(2),opt=(k,d)=>{const x=a.find(x=>x=="--"+k||x.startsWith("--"+k+"="));return x?x.includes("=")?x.slice(k.length+3):true:d},only=a.find(x=>!x.startsWith("--")),rd=f=>fs.readFileSync(f,"utf8"),D="render3d",has=fs.existsSync;
 import{progress,paused,oneFilm}from"./kit/progress.mjs";if(!opt("try")&&!opt("drawn"))oneFilm(opt("here"));
+process.env.OPTIX_CACHE_PATH??=path.join(os.tmpdir(),"film-optix-"+path.basename(process.cwd()).replace(/[^\w-]+/g,"-"));fs.mkdirSync(process.env.OPTIX_CACHE_PATH,{recursive:true});   // own cache of the graphics card: beside a paused Blender film the shared one made the start hang for minutes
 const film=path.basename(process.cwd()),pics=d=>{try{return fs.readdirSync(d).filter(f=>f.endsWith(".png")).sort()}catch{return[]}},newest=d=>{const f=pics(d).at(-2);return f?path.resolve(d,f):null},live=(total,count,pic)=>progress({film,job:"Blender is drawing the pictures",total,count,pic});   // the live page, for full renders only
 const S=[process.env.FILM_ENGINE,...[".claude",".agents"].map(d=>path.join(os.homedir(),d,"skills/html-to-ae-video"))].find(p=>p&&has(path.join(p,"scripts/common.mjs")));if(!S)throw Error("The skill html-to-ae-video is missing. Install it next to easy-saas-film.");
 const C=await import(pathToFileURL(path.join(S,"scripts/common.mjs"))),B=C.blender();

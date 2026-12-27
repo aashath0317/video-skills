@@ -20,6 +20,7 @@ Made for every film, straight after the HTML film passes its checks, without ask
 4. Build in one go (about 25 s), then compare 8 frames at a time, in every scene, including frames in the middle of fast moves.
 
 ## Things that went wrong once
+- **After Effects ran out of memory and wrote black pictures to the end, without an error and with the right number of frames** (seven windows open, 2026-12-27). `part()` now notices it. Little free memory: `node ae/pieces.mjs --mb 46` renders short checked pieces and goes on after a stop (1,375 pictures in 19 minutes with 6 GB free). Sharpness `S` of a window (`K`) = its largest camera size x 1.5, not more: a 1188 x 656 window with `S` 5 was the cause. For a close-up of a logo or word put that alone as a layer above the window.
 - Gaussian Blur repeats edge pixels by default, so soft shadows vanish: set property 3 to 0.
 - After Effects blurs a shape after it was enlarged, the browser before: blurs and soft shadows were too sharp under a camera that zooms in. `grow` in the starters' `lib.jsx` lets them grow with it (an expression on the blur); `shadow` does it by itself when no `k` is given.
 - Letter spacing (tracking) must be a whole number.
@@ -34,6 +35,7 @@ Made for every film, straight after the HTML film passes its checks, without ask
 - The build gave up after 400 s, but 1,800 layers need 8 to 13 minutes. Now it only stops after 10 minutes without news.
 - A script sent to a window that is busy leaves a box there ("a second script was not run") that blocks it until someone presses OK, and the finished project stays hidden behind it. With several windows open nothing is sent to them any more, and `settle` in `ae.mjs` closes such a box in the window of its own build.
 - To change one scene later: `node ae/patch.mjs <scene>`; only the sound: `node ae/patch.mjs --sound` (sounds the user has added themselves stay). It asks for `--replace` when the user has changed the project by hand: ask them first.
+- A 55 s film writes about 9 GB of lossless pictures before the MP4. On a normal hard disk that blocks everything else on it (Blender did not start for 3 minutes). `<home>/.claude/film-temp.txt` with one line, a folder on a fast drive (`E:/film-temp`), sends these files there; the project itself stays where it is. Never read them with ffmpeg while Blender starts from the same hard disk.
 - Several `aerender` at once sometimes refuse a file for a moment: retry.
 - Put the build log in the master comp's comment and save last, so the project does not look changed.
 - Never nest `? :` without brackets in ExtendScript.
