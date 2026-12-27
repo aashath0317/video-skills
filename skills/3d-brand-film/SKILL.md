@@ -31,6 +31,7 @@ Needs next to it: the skills `easy-saas-film` and `html-to-ae-video`, **Blender 
 - **One colour.** Take the brand colour away: is the rest grey, white or one ground colour? Good. A second bright colour only when the logo has two.
 - **Focus:** the leader is sharp in every picture, and what is behind it is soft but you can still say what it is.
 - The camera is moving on nearly every frame and slows down for the logo, which stands for at least 2 s.
+- **The logo's place** comes from the logo or the brand (a shape of it very large, the brand's material, the last place), with depth, light and a calm middle; never empty black or white.
 - Words: 2 to 6 per place, on the empty sky, never over the busy part.
 - The picture is never empty on one half for more than half a second: something is rising, passing the lens or far away in the haze.
 

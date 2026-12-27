@@ -30,6 +30,7 @@ It is **not** a short SaaS video. A first try for a trading app was rejected for
 - **One object:** can you name it in two words? Is it on screen from the first half second, and does it end up *inside* the logo?
 - **The odd thing:** if the logo has something odd (a raised letter, a gap, a tail), does the film explain it?
 - Every change is a change of shape or a push, never a cut or a fade.
+- **The ground** behind the finished logo comes from the logo or the brand. Would it fit another brand too? Then change it.
 - Things that open or fold turn around a real joint, and no mask edge draws a line through a letter (`references/craft.md`).
 - The finished logo is exactly the official one and stands still for at least 1.8 seconds (1.5 in a 5 second film).
 

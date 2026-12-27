@@ -40,6 +40,9 @@ The approved amount comes from a 60 s film shown at three strengths: the first v
 - Motion blur is something else (fast things smear) and stays on. Focus blur costs about 2 % time, motion blur about 9 %.
 
 ## Faults already made once
+- **Copies of one object look like a repeated picture** (the user saw it, 2026-12-27): give every copy its own surface, by its own cloth simulation or its own offset of the texture.
+- **Long sides of glossy letters seem to fade away:** seen flat they mirror the wall. Take coat and gloss off the sides: weight them by how much the normal (`TexCoord` Normal, z) points to the viewer.
+- **Parts that touch come apart when something turns:** enlarge the pictures at both ends of the turn. Put a crack or a line on a surface with a ray onto it, not with a guessed depth.
 - **Words showed through the back of an object** (the user saw it): a clip cannot cover a live layer. `view3d.jsx` hides a face that has turned away. A sample every 1.5 s misses it: use `turns.mjs`.
 - Front lights showed as hard white patches on the logo and the black screen frame: third value of `_rig` `false`.
 - Brand colour went pale, sides grey: more `solid`, `spec` about .12 on the sides, a darker `fade`.

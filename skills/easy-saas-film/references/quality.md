@@ -25,6 +25,7 @@ Both: 13 scenes in about 50 s, one sentence and one picture per scene, about 3.5
 | "VO with animation mismatch" | parts arrived up to 2.6 s before their word | a part arrives from 0.4 s before its word to 0.24 s after; a counter lands on its number as it is said; the scene changes after the sentence has ended |
 | "it's using placeholder, it's weird" | grey boxes with file names | draw finished flat art; use real logos and screens whenever they can be had |
 | "logo not added" | the brand's own mark was missing | get the official file (their site or press kit, or the installed app), use its outlines unchanged |
+| the end looks unfinished | a 3D logo alone on empty black | the last ground comes from the logo or the brand: its shape very large, its material, the scene before, its colour; calm behind the name. Only flat 2D may end on one flat brand colour |
 | "finger was very long" | a hand drawn as one long shape | look at every drawn hand, face, animal and vehicle at full size: are the proportions right? |
 | "pencil drawing not match to drawn on" | the tool drifted from the line it draws | tie the tip to the end of the line (`follow()` in `starter-art`) |
 | "camera looks not good" | the camera slid and pumped inside scenes | inside a scene only a slow push of 1 to 3 %; text being read stands still |

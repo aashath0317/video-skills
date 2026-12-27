@@ -1,7 +1,8 @@
 import {spawn,spawnSync} from 'node:child_process'
-import {mkdtempSync,rmSync,existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join,resolve,dirname} from 'node:path'
+import {mkdtempSync,mkdirSync,rmSync,existsSync,readFileSync,readdirSync,writeFileSync,statfsSync} from 'node:fs'
+import {tmpdir,homedir} from 'node:os'
+import {createHash} from 'node:crypto'
+import {join,resolve,dirname,basename} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {once} from 'node:events'
 import {windows,holds,empty,letGo} from './windows.mjs'
@@ -11,6 +12,10 @@ export const project=()=>{const p=resolve(args[0]||'.');if(!existsSync(join(p,'b
 export const text=f=>readFileSync(f,'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n')
 export const brief=p=>({width:1920,height:1080,fps:60,duration:12.5,...JSON.parse(text(join(p,'brief.json')))})
 export const slash=p=>p.replace(/\\/g,'/')
+// The big lossless files of a render (about 6 MB a picture) go to the folder that <home>/.claude/film-temp.txt names in one line, for a computer whose projects lie on a slow or full drive. Without that file, or without room there, they stay in the project. The folder of the project is removed after the render
+export const bigTemp=(home,project,pictures,px)=>{let b=process.env.FILM_TEMP||'';if(!b)try{b=readFileSync(join(homedir(),'.claude/film-temp.txt'),'utf8').trim()}catch{}
+ if(b)try{mkdirSync(b,{recursive:true});const s=statfsSync(b),free=s.bavail*s.bsize,need=pictures*px*3*1.1+2e9;if(free>need){const w=resolve(project),d=join(b,basename(w).replace(/[^\w-]+/g,'-')+'-'+createHash('md5').update(w.toLowerCase()).digest('hex').slice(0,6));mkdirSync(d,{recursive:true});return slash(d)+'/'}console.log(`${b} has ${(free/1e9).toFixed(0)} GB free, this film needs ${(need/1e9).toFixed(0)}: the big files stay in the project`)}catch(e){console.log(`${b} cannot be used (${e.code||e.message}): the big files stay in the project`)}
+ mkdirSync(home,{recursive:true});return slash(resolve(home))+'/'};
 export function run(cmd,a,opt={}){return new Promise((ok,no)=>{const c=spawn(cmd,a,{stdio:opt.quiet?['ignore','pipe','pipe']:'inherit',...opt});let o='';c.stdout?.on('data',d=>{o+=d;opt.hear?.(o)});c.stderr?.on('data',d=>o+=d);c.on('error',no);c.on('close',code=>code&&!opt.ok?no(Error(`${cmd} failed (${code})\n${o.slice(-1500)}`)):ok(o))})}
 // real number of frames in a video: a render can stop early and still leave a playable file
 export async function frames(f){return existsSync(f)?Number((await run(process.env.FFPROBE_PATH||'ffprobe',['-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],{quiet:true,ok:true})).match(/^\s*(\d+)\s*$/m)?.[1]||0):0}

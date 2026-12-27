@@ -50,7 +50,8 @@ Flat is fine for toys. When the user wants it richer: a dark ground with one lar
 ## Size and place
 - While it acts the object is large: tallest moment about 60 % of the height (40 to 100). Then everything gets smaller while the name arrives. The finished logo: about 38 to 45 % of the width, in the middle, a wide empty border.
 - One group "Camera" does this: `s:[[0,2],[96,2,"flow"],[128,1]]`. It never cuts and never travels sideways for show.
-- One ground, one flat brand colour or white or near black. It may change once, pushed by the object (a wave floods it, a dot grows over it).
+- **The ground comes from the logo or the brand**; say why in one line of `IDEA.md`. In this order: a shape of the logo very large, the brand's material or place, the light of the last scene, a colour of the logo. Flat drawing: one brand colour or its white is fine. Rendered 3D: never an empty black or white room, it needs a surface, depth and light (a 3D logo on plain black looks unfinished).
+- Nothing bright or sharp behind the name. The ground may change once, pushed by the object.
 - Colours only from the logo, plus one darker tone of the main colour for sides and shade.
 
 ## Moves that carry it (helpers in `tools.js`)
