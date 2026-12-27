@@ -2,8 +2,9 @@
 // {"video":"film.mp4","out":"final.mp4","len":1500,"voice":[{"file":"v1.wav","at":10}],"music":{"file":"m.wav","gain":-6,"in":0,"duck":5,"gaps":[[300,340]]},"fx":[{"file":"click.wav","at":250,"gain":-14}]}
 // kit/effects.py writes the fx part itself: all effects in one file, "cues" names the list of the single ones for After Effects.
 // fx: use {"file","at","under":10} to set an effect 10 dB under the voice and put its loudest moment ON frame "at" (best). {"gain"} sets a plain level and starts the file at "at".
+// The voice is 2 dB louder than its files, against music and effects (the user, 2026-12-26: "the VO needs more sound a bit"). "voiceUp":0 in mix.json turns that off.
 import{execFileSync,spawnSync}from"node:child_process";import fs from"node:fs";
-const m=JSON.parse(fs.readFileSync(process.argv[2],"utf8")),I=[],F=[],s=f=>f/25,len=s(m.len);const add=f=>{I.push("-i",f);return I.length/2-1};
+const m=JSON.parse(fs.readFileSync(process.argv[2],"utf8")),I=[],F=[],s=f=>f/25,len=s(m.len);const UP=m.voiceUp??2;for(const v of m.voice||[])v.gain=(v.gain||0)+UP;const add=f=>{I.push("-i",f);return I.length/2-1};
 const V=(m.voice||[]).map((v,i)=>{const k=add(v.file);F.push(`[${k}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${v.gain||0}dB,adelay=${Math.round(s(v.at)*1000)}:all=1[v${i}]`);return`[v${i}]`});
 // loudness in 10 ms steps, for placing effects by their hit and levelling them against the voice
 const env=f=>{const b=execFileSync("ffmpeg",["-v","error","-i",f,"-ac","1","-ar","48000","-f","f32le","-"],{maxBuffer:1<<28}),n=Math.floor(b.length/4/480),D=[];for(let i=0;i<n;i++){let q=0;for(let j=0;j<480;j++){const v=b.readFloatLE((i*480+j)*4);q+=v*v}D.push(10*Math.log10(q/480+1e-12))}return D},C={};
@@ -18,5 +19,7 @@ if(m.music){const got=+execFileSync("ffprobe",["-v","error","-show_entries","for
 fs.writeFileSync(d+"/cues.json",JSON.stringify({voice:m.voice||[],fx:(m.fx||[]).flatMap(x=>x.cues?JSON.parse(fs.readFileSync(x.cues,"utf8")):[x]),music:m.music?"music_ducked.wav":null},null,1))}
 F.push(`${parts.join("")}amix=inputs=${parts.length}:normalize=0:dropout_transition=0[mix]`);const wav=m.out.replace(/\.\w+$/,"")+"_mix.wav";execFileSync("ffmpeg",["-v","error","-y",...I,"-filter_complex",F.join(";"),"-map","[mix]","-t",String(len),"-c:a","pcm_s24le",wav],{stdio:"inherit"});
 const T="I=-16:TP=-1.5:LRA=9",j=spawnSync("ffmpeg",["-hide_banner","-i",wav,"-af",`loudnorm=${T}:print_format=json`,"-f","null","-"],{encoding:"utf8"}).stderr,q=JSON.parse(j.slice(j.lastIndexOf("{"),j.lastIndexOf("}")+1));
-execFileSync("ffmpeg",["-v","error","-y","-i",m.video,"-i",wav,"-map","0:v","-map","1:a","-c:v","copy","-af",`loudnorm=${T}:measured_I=${q.input_i}:measured_TP=${q.input_tp}:measured_LRA=${q.input_lra}:measured_thresh=${q.input_thresh}:offset=${q.target_offset}:linear=true,aresample=48000`,"-c:a","aac","-b:a","256k","-movflags","+faststart","-shortest",m.out],{stdio:"inherit"});
+// over the limit: only the short peaks are held down. loudnorm would ride the level of the whole film instead and change the balance of voice and effects
+const lift=-16-q.input_i,fit=lift+ +q.input_tp<=-1.5||!isFinite(lift);const fin=fit?`loudnorm=${T}:measured_I=${q.input_i}:measured_TP=${q.input_tp}:measured_LRA=${q.input_lra}:measured_thresh=${q.input_thresh}:offset=${q.target_offset}:linear=true,aresample=48000`:`volume=${lift.toFixed(2)}dB,aresample=192000,alimiter=limit=0.8:attack=2:release=60:level=disabled:latency=1,aresample=48000`;
+execFileSync("ffmpeg",["-v","error","-y","-i",m.video,"-i",wav,"-map","0:v","-map","1:a","-c:v","copy","-af",fin,"-c:a","aac","-b:a","256k","-movflags","+faststart","-shortest",m.out],{stdio:"inherit"});
 const e=spawnSync("ffmpeg",["-hide_banner","-nostats","-i",m.out,"-af","ebur128=peak=true","-f","null","-"],{encoding:"utf8"}).stderr;console.log("final loudness",e.match(/I:\s+(-?[\d.]+) LUFS/g)?.at(-1),"| true peak",e.match(/Peak:\s+(-?[\d.]+) dBFS/)?.[1],"dB ->",m.out);

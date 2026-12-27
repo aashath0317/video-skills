@@ -44,7 +44,7 @@ Then place the lines: each scene starts about 4 frames before its first word. Se
 - Write "instrumental only" and "vocals" in the negative styles for every part. Never name a real artist or song.
 - The tempo and section starts came out exact (within 3 frames). The mood did not always: "sparse" gave 5 s of silence, and "quiet breakdown" was the loudest part. **Measure the loudness of every section before using it.**
 - Repair before paying again: copy whole bars into a gap, filter and lower a part, set a level per scene (example: `examples/tallo-ae/edit_music.py`).
-- The voice should be 4-9 dB above the music in EVERY scene, not only on average (check while it speaks).
+- The voice should be 6-11 dB above the music in EVERY scene, not only on average (check while it speaks). `kit/mix.mjs` lifts the voice by 2 dB by itself (the user, 2026-12-26: "the VO needs more sound a bit"): do not add that to the voice files or to `gain` again.
 - Licence: read the user's plan first. On Starter the terms (Oct 2026) say individual use only, no film, TV or radio, no release on music streaming services. Tell the user before client work.
 
 ## Effects
