@@ -22,6 +22,7 @@ node kit/final.mjs film.html "Name.mp4" [--mb 46]        THE FINAL VIDEO of a 2D
 node kit/size.mjs in.mp4 out.mp4 46                      any finished video, at most 46 MB
 node kit/check.mjs film.html frames                      then kit/sheet.mjs, kit/mix.mjs
 node kit/look.mjs frames out.jpg 45 118 170 215          chosen frames, large, two per row
+<python> kit/levels.py                                  voice against music and effects, line by line, with the user's standard
 node kit/voice.mjs / node kit/sfx.mjs                    voice and effects with ElevenLabs (credits; both have --dry)
 <python> kit/effects.py look | get                       sound effects: check and download the raw sounds; sfx.py (from kit/effects-example.py) places, levels and mixes them (references/effects.md)
 ```

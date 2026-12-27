@@ -20,20 +20,22 @@
 4. **Make them** (connected ElevenLabs account): `creative_generate_in_flow`, `node_type` `sfx`, `model_id` `eleven_text_to_sound_v3`, `generations_count` 1, `model_parameters` `{"duration_seconds": .5 to 3, "prompt_influence": .6}`, all with one `flow_id`, many calls in one message. Then `creative_get_flow_run_status` with up to 14 `session_ids`; a long answer is saved to a file. `<python> kit/effects.py get <that file> <generation id>=<name> ...` puts them into `audio/sfx/`. Never repeat a call because it seems slow: it charges again.
 5. **Look inside:** `<python> kit/effects.py look`. It shows where the hits are and which takes are too weak or too dull. Make those again once with other words.
 6. **Place them:** copy `kit/effects-example.py` to `sfx.py` in the project, write the cue list, run it with a Python that has numpy (`python <skill mgd>/scripts/setup.py --python` names one; when there is none, the tool prints how to add numpy in the project folder, about 20 MB: ask first). It cuts, pitches, adds one small room, sets left and right, levels, mixes the film and writes the parts for After Effects.
-7. **Read its table.** Every row about where it was wanted; "over voice and music" between -14 and +5 dB with the middle near -7. "Covered": move it a few frames into a gap, or take a brighter sound. Then transcribe the finished mix: every word must be recognised.
+7. **Read its table.** Every row about where it was wanted; "over voice and music" between -17 and +5 dB with the middle near -10 (without a voice -14 and -7). `python kit/levels.py`: voice about 10 dB over the effects. "Covered": move it a few frames into a gap, or take a brighter sound. Then transcribe the finished mix: every word must be recognised.
 8. **After Effects:** `node ae/make.mjs`. Every effect is its own layer, "Effect: <name>", so the user can mute or move it. Give the names plain words.
 9. Tell the user you cannot hear it, and ask for the time of anything that is wrong ("30 s, marker too loud").
 
-## Loudness (against the voice; without a voice against the music)
-The user, 2026-12-26, after several finished films: "the sfx need to be a little low, and the VO needs more sound a bit". All values below are therefore 3 dB lower than in the first approved films, and `kit/mix.mjs` lifts the voice by 2 dB (`"voiceUp"` in `mix.json`). Do not raise the effects again to make them "heard".
+## Loudness
+In several finished films the effects were still a little too loud and the voice not clear enough. So with a voice the effects lie 6 dB lower than in the first films, and `kit/mix.mjs` lifts the voice and lowers the music (`"voiceUp"`, `"musicDown"` in `mix.json`). Do not raise the effects again to make them "heard".
 
-| Word | dB | For |
-|---|---|---|
-| `BIG` | -3 | the 2 to 4 main moments: logo closes, lock shuts |
-| `MID` | -7 | an action the story is about |
-| `SMALL` | -10 | a small action, a follow-up |
-| `SOFT` | -13 | air at a scene change, one of many quick ones |
-| `BED` | -17 | a sound that lies under a whole scene |
+| Word | with a voice, against it | without one, against the music | For |
+|---|---|---|---|
+| `BIG` | -6 | -3 | the 2 to 4 main moments: logo closes, lock shuts |
+| `MID` | -10 | -7 | an action the story is about |
+| `SMALL` | -13 | -10 | a small action, a follow-up |
+| `SOFT` | -16 | -13 | air at a scene change, one of many quick ones |
+| `BED` | -20 | -17 | a sound that lies under a whole scene |
+
+`finish` chooses the column by itself: write only the words.
 
 An effect that voice and music cover comes up by at most 3 dB, one that stands alone goes down by at most 3 dB. That is what made them feel even.
 
@@ -49,7 +51,7 @@ Short and literal: the thing, what happens once, "realistic, close-mic, dry". "H
 Typing: ask for 3 s of clear separate key presses and cut single ones out. Air for scene changes: take the rumble out with `high(..., 130)`.
 
 ## Traps
-- After Effects holds the sound files of an open project. The tool leaves files alone that did not change; for new effects in a film the user already has, work in a new version.
+- After Effects holds the sound files of an open project. A new mix never writes over files that the finished project plays (`ae/.sounds`): changed ones get a number, and `node ae/patch.mjs --sound` takes them in.
 - Run `sfx.py` again after the voice, the music or the cut times change.
 - `kit/sfx.mjs` (with a key) only when there is no connection.
 - Also approved ("they're good", 2026-12-26): the FydBlock film, 136 real sounds in 56.6 s (2.4 a second), none longer than 3 s apart.

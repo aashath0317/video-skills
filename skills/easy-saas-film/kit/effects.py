@@ -6,7 +6,7 @@ import json, os, re, subprocess, sys, glob
 try: import numpy as np
 except ImportError: raise SystemExit("This Python has no numpy (about 20 MB). Ask the user, then in the project folder:  python3 -m venv .venv  and  .venv/bin/python -m pip install numpy  (Windows: python -m venv .venv  and  .venv\\Scripts\\python -m pip install numpy). Run this again with that Python.")
 R = 48000; FPS = 25; F = R // FPS
-BIG, MID, SMALL, SOFT, BED = -3, -7, -10, -13, -17   # 3 dB lower than at first. Loudness against the voice: the 2-4 main moments | an action | a small action | air at a scene change | a sound that lies under a scene
+BIG, MID, SMALL, SOFT, BED = -3, -7, -10, -13, -17; TALK = 3   # with a voice every effect goes down by TALK more. Loudness against the voice, without one against the music: the 2-4 main moments | an action | a small action | air at a scene change | a sound that lies under a scene
 _C = {}
 def load(f, ch=1):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", str(ch), "-ar", str(R), "-f", "f32le", "-"], capture_output=True)
@@ -59,7 +59,7 @@ def _mix(j, stems=None):
 def finish(cues, mix="mix.json", even=.35):
     """cues: (name, frame, "hit" | "start" | "end", loudness, side -1..1, sound). hit = its loudest moment is on the frame, start = it begins there, end = it stops there.
     Writes audio/fx/NN name.wav, puts them into mix.json and stems/ (ae/make.mjs gives each its own named layer) and mixes the film."""
-    m = json.load(open(mix, encoding="utf-8")); m["fx"] = []; N = int(m["len"]); up = m.get("voiceUp", 2);   # kit/mix.mjs lifts the voice by this
+    m = json.load(open(mix, encoding="utf-8")); m["fx"] = []; N = int(m["len"]); up = m.get("voiceUp", 2); less = TALK if m.get("voice") else 0   # kit/mix.mjs lifts the voice by up
     names = [q[0] for q in cues]
     if len(set(names)) < len(names): raise SystemExit("two effects have the same name: " + ", ".join(sorted({n for n in names if names.count(n) > 1})))
     late = [q[0] for q in cues if not 0 <= q[1] <= N]
@@ -81,10 +81,10 @@ def finish(cues, mix="mix.json", even=.35):
     out, rows, old, sum_ = [], [], set(os.listdir("audio/fx")), np.zeros((N * F, 2))
     for i, (name, f, how, want, side, y) in enumerate(sorted(cues, key=lambda q: q[1])):
         # covered by voice and music: up to 3 dB more. Alone in a gap: up to 3 dB less. So all of them feel alike
-        lv = want + ((min(3, max(-3, -even * (ref + want - under(f) + 7))) if how != "end" else -2) if said else 0)
+        big = want >= BIG; want -= less; lv = want + ((min(3, max(-3, -even * (ref + want - under(f) + 7))) if how != "end" else -2) if said else 0)
         y = norm(y); lead = int(np.argmax(_mean(y * y, 480, True))); n = len(y); y = np.pad(y, (0, int(.2 * R))); at = {"hit": f - lead / F, "start": f, "end": f - n / F}[how]
         wet = 0 if how == "end" else .09; a = (side * .7 + 1) * np.pi / 4; s = np.stack([y * g * 2 ** .5 + wet * _conv(y, r) for g, r in zip((np.cos(a), np.sin(a)), room)], 1); s *= .7 / np.abs(s).max()
-        loud = float(db(ear(s.mean(1)).max())); top = float(db(np.abs(s).max())); g = min(ref + lv - loud, (-1 if want >= BIG else -3) - top)
+        loud = float(db(ear(s.mean(1)).max())); top = float(db(np.abs(s).max())); g = min(ref + lv - loud, (-1 if big else -3) - top)
         if at < 0: s = s[int(-at * F):]; at = 0
         w = re.sub(r"[^\w .-]", "", f"{i + 1:02d} {name}") + ".wav"; old.discard(w); _wav(s, "audio/_new.wav"); w = os.path.basename(_swap("audio/_new.wav", "audio/fx/" + w)); old.discard(w); at, g = round(at, 2), round(g, 1)
         out.append({"file": "audio/fx/" + w, "at": at, "gain": g, "name": name}); k = int(round(at * F)); t = s[:max(0, len(sum_) - k)] * 10 ** (g / 20); sum_[k:k + len(t)] += t; rows.append((f, name, want, loud + g - ref, loud + g - under(f), g < ref + lv - loud - 1))
@@ -97,8 +97,8 @@ def finish(cues, mix="mix.json", even=.35):
     for n in os.listdir("stems"):
         if re.match(r"music_ducked.*\.wav$", n) and n != c.get("music"): _gone("stems/" + n)
     os.rmdir("stems/new")
-    for f, name, want, got, over, weak in rows: print(f"{f / FPS:6.2f} s  frame {f:<6} {name:36} {got:6.1f} (wanted {want})" + (f"  over voice and music {over:6.1f}" if said else "") + ("   <- too peaky or too low to get loud enough: cut it shorter, pitch it up or take another" if weak else "   <- covered: move it a few frames or take a brighter sound" if said and over < -15.5 else ""))
-    if said: o = [r[4] for r in rows]; print(f"{len(rows)} effects. Over voice and music: lowest {min(o):.1f}, middle {np.median(o):.1f}, highest {max(o):.1f} dB (good: about -14, -7, +5)")
+    for f, name, want, got, over, weak in rows: print(f"{f / FPS:6.2f} s  frame {f:<6} {name:36} {got:6.1f} (wanted {want})" + (f"  over voice and music {over:6.1f}" if said else "") + ("   <- too peaky or too low to get loud enough: cut it shorter, pitch it up or take another" if weak else "   <- covered: move it a few frames or take a brighter sound" if said and over < -15.5 - less else ""))
+    if said: o = [r[4] for r in rows]; print(f"{len(rows)} effects. Over voice and music: lowest {min(o):.1f}, middle {np.median(o):.1f}, highest {max(o):.1f} dB (good: about {-14 - less}, {-7 - less}, +5)")
     gap = [(a[0], b[0]) for a, b in zip(rows, rows[1:]) if b[0] - a[0] > 75]; print("no effect for more than 3 s: " + (", ".join(f"{a / FPS:.1f}-{b / FPS:.1f} s" for a, b in gap) or "nowhere") + " (right only when nothing happens in the picture)"); print(said_)
 
 def look(names):

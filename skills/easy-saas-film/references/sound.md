@@ -32,7 +32,7 @@ Then place the lines: each scene starts about 4 frames before its first word. Se
 
 ## Music
 - Only music the user gives, licensed music, or music made for the film. Never lift it from another video.
-- 3-7 dB below the voice while it speaks (four films). Quieter under the hook; it opens when the product is named.
+- About 13 dB below the voice while it speaks (the user's standard; the 3-7 dB of four measured films were too loud for them). Quieter under the hook; it opens when the product is named.
 - Drop it out for about half a second to 2 s just before a big moment and come back on it. End with the picture and a short tail.
 - With no voice, choose the music first and cut to it.
 
@@ -44,7 +44,7 @@ Then place the lines: each scene starts about 4 frames before its first word. Se
 - Write "instrumental only" and "vocals" in the negative styles for every part. Never name a real artist or song.
 - The tempo and section starts came out exact (within 3 frames). The mood did not always: "sparse" gave 5 s of silence, and "quiet breakdown" was the loudest part. **Measure the loudness of every section before using it.**
 - Repair before paying again: copy whole bars into a gap, filter and lower a part, set a level per scene (example: `examples/tallo-ae/edit_music.py`).
-- The voice should be 6-11 dB above the music in EVERY scene, not only on average (check while it speaks). `kit/mix.mjs` lifts the voice by 2 dB by itself: do not add that to the voice files or to `gain` again.
+- **The balance the user approved**: voice about 13 dB over the music and about 10 dB over the effects, in EVERY line, not only on average. `python kit/levels.py` shows it line by line and marks what is too close. `kit/mix.mjs` already lifts the voice by 2 dB and lowers the music by 2 dB, `kit/effects.py` lowers the effects, each only when the film has a voice: do not add that again. When `levels.py` is off, change the `gain` of the music in `mix.json`.
 - Licence: read the user's plan first. On Starter the terms (Oct 2026) say individual use only, no film, TV or radio, no release on music streaming services. Tell the user before client work.
 
 ## Effects
