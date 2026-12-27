@@ -41,6 +41,8 @@ node ae/make.mjs && node ae/compare.mjs --step 7 && node ae/render.mjs
 Long renders are shown live as in `easy-saas-film` ("Long renders"). Its folder must sit next to this skill: the renderer, sound and After Effects scripts come from there. After Effects is built as ONE composition with named layers; letters that grow have two small compositions each.
 
 ## Faults already made once
+- See-through (`o`) on a group is not handed on in After Effects; keys out of time order draw wrongly there without a word. `check.mjs` reports both.
+- Blender letters from a font: join the overlapping parts of the outline first (or holes appear), and keep the bevel narrower than the thinnest serif.
 - After Effects cannot be given gradient colours by a script: shade with soft shapes (`b`) inside an `m`.
 - Metal that squashed like rubber: `hit(f,.2)`.
 - The action was half as large as in good examples: check the tallest moment against 60 %.

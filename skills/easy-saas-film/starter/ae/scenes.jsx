@@ -4,6 +4,8 @@ BS=FILM.font.base;FPS=25;
 var ICON=null,NOBLUR=[];
 function nn(v,z){return v==null?z:v}
 function isTr(v){return v instanceof Array&&v[0] instanceof Array}
+// a layer that jumps (a text cursor from letter to letter) gets no motion blur: After Effects would show it at both places at once
+function hops(v){if(!isTr(v))return false;for(var i=0;i<v.length-1;i++)if(v[i][2]=="hold"&&String(v[i][1])!=String(v[i+1][1]))return true;return false}
 function mapT(v,f){if(!isTr(v))return f(v);var r=[],i;for(i=0;i<v.length;i++)r.push([v[i][0],f(v[i][1]),v[i][2]]);return r}
 function span(l,A,Z,len){if(A>0)l.inPoint=A/FPS;if(Z<len)l.outPoint=Z/FPS}
 function move(l,q,base){if(q.path)path(l,q.path);else if(isTr(q.p))kf(tr(l,"p"),q.p);if(isTr(q.s))sc(l,base,q.s);else tr(l,"s").setValue([base*nn(q.s,1),base*nn(q.s,1)]);if(q.r!=null)rot(l,q.r);if(q.o!=null&&q.t!="g")op(l,q.o)}
@@ -20,15 +22,15 @@ function one(X,par,q,A,Z){var p=at0(q),l,k,j,len=X.len,name=q.n;
  if(q.t=="x"){var ls=nn(q.ls,-.015)*q.z,st={w:q.w,c:isTr(q.c)?q.c[0][1]:q.c,al:q.al,ls:ls,n:name};l=txt(X,par,q.str,p[0],p[1],q.z,st);if(isTr(q.p))kf(tr(l,"p"),mapT(q.p,function(v){return[v[0],v[1]+q.z*BS]}));if(q.o!=null)op(l,q.o);
   if(isTr(q.c))fillC(l,mapT(q.c,hex));
   if(q.vals){var D=l.property("ADBE Text Properties").property("ADBE Text Document");for(j=0;j<q.vals.length;j++)D.setValueAtTime(q.vals[j][0]/FPS,doc(l,q.vals[j][1],q.z,st));for(j=1;j<=D.numKeys;j++)D.setInterpolationTypeAtKey(j,KeyframeInterpolationType.HOLD,KeyframeInterpolationType.HOLD)}
-  if(q.ty){var a=anim(l,"ADBE Text Opacity",0);adv(a,"ADBE Text Selector Smoothness",0);kf(sel(a).property("ADBE Text Percent Start"),[[q.ty[0],0,"lin"],[q.ty[0]+q.str.length/q.ty[1],100]])}
+  if(q.ty){var a=anim(l,"ADBE Text Opacity",0);adv(a,"ADBE Text Selector Smoothness",0);kf(sel(a).property("ADBE Text Percent Start"),[[q.ty[0]+.5/q.ty[1],0,"lin"],[q.ty[0]+(q.str.length+.5)/q.ty[1],100]])}
   span(l,A,Z,len);if(!q.vals&&!q.ty)l.motionBlur=true;return}
  var it={n:"Shape",f:q.f||null,fo:q.fo,s:q.st||null,sw:q.sw},s0=null;
  if(q.t=="r"){it.r=[-q.w/2,-q.h/2,q.w,q.h,Math.min(q.q||0,q.w/2,q.h/2)];if(q.sh){k=q.sh;s0=shadow(X,par,0,0,q.w,q.h,Math.min(q.q||0,q.w/2,q.h/2),k[0],k[1],k[2],k[3],k[4])}}
  else if(q.t=="e")it.e=[0,0,q.rx,q.ry];else{it.d=q.d;if(q.tr!=null&&q.tr!==1)it.trim=1}
  l=sh(X,par,name,p[0],p[1],[it]);move(l,q,100);if(q.t=="p"&&it.trim){kf(gp(l,"Shape","ADBE Vector Filter - Trim","ADBE Vector Trim End"),mapT(q.tr,function(v){return v*100}))}
  if(q.butt)gp(l,"Shape","ADBE Vector Graphic - Stroke","ADBE Vector Stroke Line Cap").setValue(1);
- if(s0){s0.name=name+" shadow";put(s0,l,-q.w/2,-q.h/2);s0.motionBlur=true;span(s0,A,Z,len)}
- span(l,A,Z,len);l.motionBlur=true}
+ if(s0){s0.name=name+" shadow";put(s0,l,-q.w/2,-q.h/2);if(q.o!=null)op(s0,mapT(q.o,function(v){return v*q.sh[4]}));s0.motionBlur=true;span(s0,A,Z,len)}
+ span(l,A,Z,len);l.motionBlur=!hops(q.p)}
 // one line per finished scene, ae/make.mjs shows it
 function AE_TELL(t,first){var f=new File(ROOT+"ae/.progress.txt");f.open(first?"w":"a");f.writeln(t);f.close()}
 // scene number i as its own comp. ae/patch.mjs uses it too, to build single scenes again

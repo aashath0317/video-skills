@@ -24,7 +24,7 @@ Made for every film, straight after the HTML film passes its checks, without ask
 - After Effects blurs a shape after it was enlarged, the browser before: blurs and soft shadows were too sharp under a camera that zooms in. `grow` in the starters' `lib.jsx` lets them grow with it (an expression on the blur); `shadow` does it by itself when no `k` is given.
 - Letter spacing (tracking) must be a whole number.
 - Use the font family the browser really used (`Inter-Bold`, not `Inter28pt-Bold`): widths were 4% off.
-- Motion blur on text whose words change shows both words at once: no motion blur on counters and typed titles.
+- Motion blur on text whose words change shows both words at once: no motion blur on counters and typed titles. The same for a layer that jumps with `hold` keys (a text cursor): `scenes.jsx` of the ui starter turns it off by itself.
 - A camera always looks through the middle of its comp: put the hinge of a 3D flip at the comp's centre.
 - Fonts with optical sizes (DM Sans, Inter) get tighter at large sizes in a browser but not in After Effects: titles were 9% too wide. Correct it with tracking (`TRK`).
 - A background fill on a line and its shading: use one Fill effect with colour keys on each.

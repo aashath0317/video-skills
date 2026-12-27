@@ -3,7 +3,7 @@
 var BS=.3638;function TRK(s){return 0} // text baseline and extra tracking: a film can set its own (DM Sans: BS .341)
 var FPS=25,LOG=[],FOLD=null,GB=3,FE=1.1;
 var CV={land:[.18,.76,.23,.93],launch:[.74,.05,.85,.21],travel:[.75,.08,.1,1],steep:[.86,-.05,0,.98],lin:[1/3,1/3,2/3,2/3]};
-function hex(c){if(typeof c!="string")return c;return[parseInt(c.substr(1,2),16)/255,parseInt(c.substr(3,2),16)/255,parseInt(c.substr(5,2),16)/255]}
+function hex(c){if(typeof c!="string")return c;if(c.length==4)c="#"+c.charAt(1)+c.charAt(1)+c.charAt(2)+c.charAt(2)+c.charAt(3)+c.charAt(3);return[parseInt(c.substr(1,2),16)/255,parseInt(c.substr(3,2),16)/255,parseInt(c.substr(5,2),16)/255]}
 function mx(a,b,t){return a+(b-a)*t}
 function mc(a,b,t){a=hex(a);b=hex(b);return[mx(a[0],b[0],t),mx(a[1],b[1],t),mx(a[2],b[2],t)]}
 function cl(x){return Math.max(0,Math.min(1,x))}

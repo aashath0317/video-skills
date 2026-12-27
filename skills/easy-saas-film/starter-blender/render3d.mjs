@@ -1,9 +1,11 @@
 // node render3d.mjs [view] [--try=30,55] [--samples=64] [--force]    Blender draws the 3D views of scenes.js -> render3d/pass/<view>/NNNN.png, for the browser film and After Effects alike
 // node render3d.mjs --shot[=0-129] [--try=8,60,120]                  a whole scene from render3d/shot.py -> render3d/pass/shot, with a soft glow
+// Another Blender film is rendering here: it stops and points to Google Colab. --here draws it here anyway.
+// --shot --drawn: the pictures came back from Google Colab, only the glow is added
 // --try draws a few pictures into render3d/try: look at them before drawing everything. Views that did not change are skipped.
 import fs from"node:fs";import path from"node:path";import os from"node:os";import crypto from"node:crypto";import{spawn,spawnSync}from"node:child_process";import{pathToFileURL}from"node:url";
 const a=process.argv.slice(2),opt=(k,d)=>{const x=a.find(x=>x=="--"+k||x.startsWith("--"+k+"="));return x?x.includes("=")?x.slice(k.length+3):true:d},only=a.find(x=>!x.startsWith("--")),rd=f=>fs.readFileSync(f,"utf8"),D="render3d",has=fs.existsSync;
-import{progress,paused}from"./kit/progress.mjs";
+import{progress,paused,oneFilm}from"./kit/progress.mjs";if(!opt("try")&&!opt("drawn"))oneFilm(opt("here"));
 const film=path.basename(process.cwd()),pics=d=>{try{return fs.readdirSync(d).filter(f=>f.endsWith(".png")).sort()}catch{return[]}},newest=d=>{const f=pics(d).at(-2);return f?path.resolve(d,f):null},live=(total,count,pic)=>progress({film,job:"Blender is drawing the pictures",total,count,pic});   // the live page, for full renders only
 const S=[process.env.FILM_ENGINE,...[".claude",".agents"].map(d=>path.join(os.homedir(),d,"skills/html-to-ae-video"))].find(p=>p&&has(path.join(p,"scripts/common.mjs")));if(!S)throw Error("The skill html-to-ae-video is missing. Install it next to easy-saas-film.");
 const C=await import(pathToFileURL(path.join(S,"scripts/common.mjs"))),B=C.blender();
@@ -14,7 +16,7 @@ const blender=(py,args)=>new Promise((ok,no)=>{const c=spawn(B,["--background","
 const hash=x=>crypto.createHash("sha1").update(x).digest("hex"),tries=opt("try");
 if(opt("shot")){const sm=opt("samples",72);if(tries){await blender("shot.py",[tries,.5,64]);console.log("look at "+D+"/try");process.exit(0)}
  const r=opt("shot")===true?"0-"+((await import(pathToFileURL(path.resolve("ae/film.mjs")))).LEN-1):opt("shot");
- const src=D+"/pass/shot",[r0,r1]=r.split("-").map(Number),t1=Date.now(),L=live(r1-r0+1,()=>pics(src).filter(f=>{const n=parseInt(f);return n>=r0&&n<=r1&&fs.statSync(src+"/"+f).mtimeMs>=t1-2000}).length,()=>newest(src));await blender("shot.py",[r,1,sm]);L.finishing("All pictures are ready. Adding the glow.");fs.mkdirSync(D+"/raw",{recursive:true});for(const f of fs.readdirSync(src))if(f.endsWith(".png"))fs.renameSync(src+"/"+f,D+"/raw/"+f);
+ const src=D+"/pass/shot",[r0,r1]=r.split("-").map(Number),t1=Date.now(),L=live(r1-r0+1,()=>pics(src).filter(f=>{const n=parseInt(f);return n>=r0&&n<=r1&&fs.statSync(src+"/"+f).mtimeMs>=t1-2000}).length,()=>newest(src));if(opt("drawn")){const no=[];for(let n=r0;n<=r1;n++)if(!has(`${src}/${String(n).padStart(4,"0")}.png`))no.push(n);if(no.length)throw Error(`${no.length} pictures are missing in ${src}, the first is ${no[0]}`)}else await blender("shot.py",[r,1,sm]);L.finishing("All pictures are ready. Adding the glow.");fs.mkdirSync(D+"/raw",{recursive:true});for(const f of fs.readdirSync(src))if(f.endsWith(".png"))fs.renameSync(src+"/"+f,D+"/raw/"+f);
  const g=(t,m,s)=>`lutrgb=r='max(0,val-${t})*${m}':g='max(0,val-${t})*${m}':b='max(0,val-${t})*${m}',gblur=sigma=${s}`,q=spawnSync("ffmpeg",["-v","error","-y","-framerate","25","-i",D+"/raw/%04d.png","-filter_complex",`[0]format=gbrp,split=3[a][b][c];[b]${g(120,1.5,14)}[g1];[c]${g(150,1.6,60)}[g2];[g1][g2]blend=all_mode=addition:all_opacity=0.8[g];[a][g]blend=all_mode=screen:all_opacity=0.45,format=rgb24`,"-start_number","0",src+"/%04d.png"],{encoding:"utf8"});if(q.status)throw Error(q.stderr);L.end();process.exit(0)}
 if(!/blender:true/.test(rd("scenes.js")))throw Error('scenes.js has blender:false. Set FILM.blender to true to let Blender draw the 3D views.');
 // the film tells where every object is on every frame: a page made from film.html writes it down

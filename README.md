@@ -105,6 +105,8 @@ On Windows, After Effects stays open with the finished project.
 
 While Blender or After Effects renders, open **http://localhost:47800** in any browser on the same computer. Claude opens it for you when it can. Every video that is rendering has its own card with the percentage, the time left and the newest picture. **Pause** freezes a video where it is, so another one can go faster; **Continue** carries on from there. A paused video still uses memory, and a restart of the computer ends it. Nothing leaves your computer.
 
+**Two Blender films at once?** The second one can be drawn on Google Colab while the first runs on your computer. Claude asks first. It needs a Google account and uses your Colab compute units; an L4 card draws about 1,000 pictures for 3 units.
+
 ## Voice and music (optional)
 
 - **ElevenLabs:** connect your own ElevenLabs account in the app (under Connectors or Plugins) and sign in. No key is needed. You see the price first, and nothing is made before you say yes.

@@ -18,7 +18,7 @@ Needs next to it: the skills `easy-saas-film` and `html-to-ae-video`, **Blender 
 4. `node <skill>/starter/new.mjs <project>`: a finished sample film. Read `render3d/shot.py` once, then replace everything under "the way" with your own places (`references/toolbox.md`). **Never deliver the sample's parcel, city, bridge and clock again for another brand.**
 5. `node world.mjs --try=12,60,140,...` one picture per place, real light. Look at full size, correct.
 6. `node world.mjs --move` the whole flight in grey, about a minute. Look at a sheet of every 9th picture and run `node kit/alive.mjs render3d/move.mp4`. **All corrections of movement happen here**, before the long render.
-7. Open the live progress page (`node kit/progress.mjs`, http://localhost:47800), tell the user the time, then `node world.mjs` in the background. It can be stopped and goes on where it was.
+7. Another film is rendering here? Then this one is drawn on Google Colab: `references/colab.md` of `easy-saas-film`. Open the live progress page (`node kit/progress.mjs`, http://localhost:47800), tell the user the time, then `node world.mjs` in the background. It can be stopped and goes on where it was.
 8. Words in `scenes.js` (`T(...)`), film: `node kit/render.mjs film.html frames --scale 1.5`, `node kit/encode.mjs frames film_silent.mp4`, sound with `kit/mix.mjs`.
 9. **Straight on to After Effects:** `node ae/make.mjs`, `node ae/compare.mjs --step 40`, `node ae/render.mjs`. Deliver the MP4 and the `.aep` together.
 10. **Learn from it: craft, never ideas.** After the delivery write down what the film has used up; after the user's answer put repairs and clear wishes about craft into the skill: `references/learning.md` of `easy-saas-film`.

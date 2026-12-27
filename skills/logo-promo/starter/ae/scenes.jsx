@@ -35,8 +35,8 @@ function one(X,par,q,A,Z){var l,name=q.n||q.str||q.t,len=X.len;if(q.a!=null)A=Ma
  if(q.butt)gp(l,"Shape","ADBE Vector Graphic - Stroke","ADBE Vector Stroke Line Cap").setValue(1);
  span(l,A,Z,len);l.motionBlur=true}
 function main(){var P=app.project,i,j,g,l,a;FOLD=P.items.addFolder("Parts");
- var M=P.items.addComp(MASTER,1920,1080,1,LEN/FPS,FPS);M.motionBlur=true;M.shutterAngle=180;M.shutterPhase=-90;M.motionBlurSamplesPerFrame=32;
+ var M=P.items.addComp(MASTER,1920,1080,1,LEN/FPS,FPS);M.motionBlur=true;M.shutterAngle=180;M.shutterPhase=0;M.motionBlurSamplesPerFrame=32;
  var X={c:M,S:1.5,len:LEN,pad:0};g=solid(X,isTr(S.ground)?S.ground[0][1]:S.ground,"Background");if(isTr(S.ground))fillC(g,mapT(S.ground,hex));
  X.r=nul(X,null,0,0,"ROOT scale");tr(X.r,"s").setValue([150,150]);layers(X,X.r,S.k,0,LEN);
  var D=P.items.addFolder("Sound"),C={};for(i=0;i<AUDIO.length;i++){a=AUDIO[i];if(!C[a.file]){C[a.file]=P.importFile(new ImportOptions(File(ROOT+a.file)));C[a.file].parentFolder=D}l=M.layers.add(C[a.file]);l.startTime=a.at/FPS;l.name=a.name;l.property("ADBE Audio Group").property("ADBE Audio Levels").setValue([a.gain,a.gain]);l.moveToEnd()}
- var bad=0;for(i=1;i<=P.numItems;i++)if(P.item(i) instanceof CompItem){P.item(i).motionBlur=true;P.item(i).shutterAngle=180;P.item(i).shutterPhase=-90;for(j=1;j<=P.item(i).numLayers;j++)bad++}LOG.push("layers "+bad+", items "+P.numItems);return M}
+ var bad=0;for(i=1;i<=P.numItems;i++)if(P.item(i) instanceof CompItem){P.item(i).motionBlur=true;P.item(i).shutterAngle=180;P.item(i).shutterPhase=0;for(j=1;j<=P.item(i).numLayers;j++)bad++}LOG.push("layers "+bad+", items "+P.numItems);return M}
