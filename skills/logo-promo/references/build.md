@@ -13,8 +13,8 @@ One list, drawn in the browser (`draw.js`) and in After Effects (`ae/scenes.jsx`
 | `{t:"m"}` shown only where | `k:` what is seen, `by:` what shows it, `box:[x,y,w,h]` around both |
 | `{t:"x"}` words | `str`, `size`, `w`, `c`, `al` |
 
-All: `n` name (the layer name in After Effects: say what it is), `p` place, `s` size (number or `[sx,sy]`), `r` turn, `o` see-through, `a` first frame, `z` the frame where it is gone, `f` fill, `b` soft edge (a fixed blur, for light, shade and shadow; shapes only, not groups).
-**A track** is `[[frame,value,"curve"],...]` and works for p, s, r, o, wh, q, rr, d, f, st, sw, tr, t0. Curves: `land` arrives, `launch` leaves, `travel`, `steep`, `flow` changes, `fall`, `rise`, `sinIn`, `sinOut`, `lin`, `hold`. Outlines (`d`) only `flow` or `hold`. Colours only `lin` or `hold`.
+All: `n` name (the layer name in After Effects: say what it is), `p` place, `s` size (number or `[sx,sy]`), `r` turn, `o` see-through, `a` first frame, `z` the frame where it is gone, `f` fill, `b` soft edge (a fixed blur, for light, shade, shadow and the edge of a mask; it grows with the camera in both renderers; shapes only, not groups).
+**A track** is `[[frame,value,"curve"],...]` and works for p, s, r, o, wh, q, rr, d, f, st, sw, tr, t0. Curves: `land` arrives, `launch` leaves, `travel`, `steep`, `flow` changes, `fall`, `rise`, `sinIn`, `sinOut`, `lin`, `hold`. Outlines (`d`): `flow` or `hold`; `lin` on every key for a jointed model with a key on every frame (`examples/jointed-book.js`). Colours only `lin` or `hold`.
 Two properties that belong together (a bar's height and its middle) get the same frames and curves, or it slides off its foot.
 
 ## The logo

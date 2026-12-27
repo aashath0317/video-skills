@@ -8,7 +8,8 @@ Do these on the rendered frames, not on the code.
 4. **Cuts:** look at the last 3 and first 3 frames of every scene side by side (`--cuts`). Is A still moving? Is B already moving, the same way?
 5. **Sound off:** go through the sheet again. Could a stranger tell the story? This is the most important check.
 6. **Voice against picture:** at the frame where each key word is spoken, its picture must be there.
-7. **Facts:** every number, name and claim on screen comes from what the user gave, or is clearly sample data.
+7. **The final video itself**, not only `frames/`: `final.mjs` prints frames, size, loudness and the match with `frames/`. Look at a sheet of the MP4, at two fast moves and at one slow zoom with words.
+8. **Facts:** every number, name and claim on screen comes from what the user gave, or is clearly sample data.
 
 ## Faults the first test film had (look for these first)
 - A small window covered the headline. Place things around the title's FULL width, not the part typed so far.
@@ -19,6 +20,8 @@ Do these on the rendered frames, not on the code.
 - Two clocks disagreed: the title said 3:00 am, the label 02:38. Everything on screen that tells the same fact must agree when it appears.
 - A title jumped 3 px between two scenes that share a picture. Measure its edges on the last and first frame.
 - The carrier stopped at the cut. Give it one move written in film frames (`abs`) and call it from both scenes.
+- A mask edge drew a straight line through a letter (sharp on one side, blurred on the other). Give the edge of every reveal a wide soft blur and let it trail behind the thing that causes it; look at it at full size while it crosses.
+- A book opened wrongly: its two halves crossed at the spine and the ends of the pages stuck out. Look at every joint at full size, also halfway (`pictures.md`, "Drawing a thing that opens or folds").
 - Numbers touched the edge of their box: right-align amounts and leave 14 px.
 - The end card faded in weakly: it must land, already visible, on the cut.
 

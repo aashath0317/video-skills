@@ -30,6 +30,20 @@ Want, try, fail, try again, done. The bull film for a trading app: it stands bef
 - Ears, tail and hair come 2 to 4 frames later than the body.
 - `examples/character.js` is the whole bull: parts, walk, run, hop, faces and one performance.
 
+## Things that open, fold or hinge
+A book, box, lid, wing, umbrella, laptop. A first book was rejected because it opened wrongly. It was two strips of the same thickness that changed shape into each other and crossed at the spine.
+1. **Look at the real thing first**, or at two or three good drawings of it: where is the joint, what stays stiff, what bends, what is thin and what is thick, which sides do you see? Write it down in three lines. Learn how it is built; never copy the drawing.
+2. **Build a small model with joints and angles**, not two outlines that turn into each other: a stiff part keeps its length and turns around its joint. One function takes the angles and gives all outlines; every frame gets its own (`d` with `lin`). `examples/jointed-book.js` is a whole book: closed, a crack open, half open, flat, flapping, a letter v.
+3. **Everything meets at the joint.** Look at the joint at full size in every pose and halfway between two poses: nothing sticks out, no gap, no crossing.
+4. Loose parts (a page, a ribbon) follow about one frame later and swing further.
+**A book:** all pages come out of ONE point at the spine and fan out; the cover is a thin stiff board on a round spine; the pages rise in a curve beside the spine; you see the top of the pages, not only their edge; closed it is a solid block with a flat back.
+
+## Masks that uncover something
+A film was sent back because its mask was visible as a line. A straight mask edge ran through a letter: sharp on one side, blurred on the other.
+- No hard straight edge across a letter or an object. Give the shape in `by` a wide soft edge (`b` about a third of a letter, 27 in a word 560 wide).
+- Let the edge **trail behind** the thing that causes the change (glasses, brush, light), hidden by it where possible. Inside a lens or a window the edge may be hard: its frame covers it.
+- Look at it at full size while it crosses a letter, not only before and after.
+
 ## Look
 Flat is fine for toys. When the user wants it richer: a dark ground with one large soft light (`e` with `b` about 95), the actor nearly black against it, a thin light edge along its back and brow, soft shade under the belly (inside an `m`, so nothing runs over the edge), soft shadows on the ground, one accent in the brand colour (eye, nose ring, tail). The logo itself stays flat and official.
 

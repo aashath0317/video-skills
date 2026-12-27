@@ -55,13 +55,18 @@ function sh(X,par,name,x,y,items){var l=X.c.layers.addShape();put(l,par,x,y,name
 function gp(l,n,a,b){return l.property("ADBE Root Vectors Group").property(n).property("ADBE Vectors Group").property(a).property(b)}
 function font(size,w){return"Inter-"+({400:"Regular",500:"Medium",600:"SemiBold",700:"Bold"})[w||400]}
 function doc(l,str,size,o){var d=l.property("ADBE Text Properties").property("ADBE Text Document"),t=d.value;t.text=str;t.resetCharStyle();t.fontSize=size;t.font=font(size,o.w);t.applyFill=true;t.fillColor=hex(o.c||"#12261f");t.applyStroke=false;t.tracking=Math.round((o.ls||0)/size*1000+TRK(size));var j=ParagraphJustification.LEFT_JUSTIFY;if(o.al=="c")j=ParagraphJustification.CENTER_JUSTIFY;if(o.al=="r")j=ParagraphJustification.RIGHT_JUSTIFY;t.justification=j;return t}
-function txt(X,par,str,x,y,size,o){o=o||{};var l=X.c.layers.addText(str);l.property("ADBE Text Properties").property("ADBE Text Document").setValue(doc(l,str,size,o));put(l,par,x,y+size*BS,o.n||str);return l}
+// in a freshly opened After Effects the very first words get its standard typeface, and a typeface that is missing is replaced without a word: look at it, set it again, report it
+var NOFONT={};
+function setText(l,str,size,o){var p=l.property("ADBE Text Properties").property("ADBE Text Document"),bad=false,i,F=font(size,o.w);for(i=0;i<3;i++){p.setValue(doc(l,str,size,o));try{bad=p.value.fontObject.isSubstitute}catch(e){bad=i<1}if(!bad)return}if(!NOFONT[F]){NOFONT[F]=1;LOG.push("the typeface "+F+" is not installed, After Effects took another one @0")}}
+function txt(X,par,str,x,y,size,o){o=o||{};var l=X.c.layers.addText(str);setText(l,str,size,o);put(l,par,x,y+size*BS,o.n||str);return l}
 function wid(l){return l.sourceRectAtTime(0,false).width}
 function fx(l,n){return l.property("ADBE Effect Parade").addProperty(n)}
 function blur(l,K){var e=fx(l,"ADBE Gaussian Blur 2");e.property(3).setValue(0);if(K instanceof Array){var A=[];for(var i=0;i<K.length;i++)A.push([K[i][0],K[i][1]*GB,K[i][2]]);kf(e.property(1),A)}else e.property(1).setValue(K*GB);return e}
+// After Effects blurs a shape AFTER it was enlarged: without this a blur or soft shadow gets too sharp when a camera zooms in. S = dots per unit of the comp
+function grow(e,S){e.property(1).expression="value*length(toComp([100,0]),toComp([0,0]))/"+(100*S);return e}
 function fillC(l,K){var e=fx(l,"ADBE Fill");kf(e.property(3),K);return e}
-// soft shadow like CSS: 0 dy b spread colour. Sizes in film units; k = pixels per unit where it is seen
-function shadow(X,par,x,y,w,h,r,dy,b,sp,c,o,k){var l=sh(X,par,"Shadow",0,0,[{r:[x-sp*-1*-1,y+dy-sp,w+2*sp,h+2*sp,Math.max(0,r+sp)],f:c}]);blur(l,b/2*(k||X.S));op(l,o);return l}
+// soft shadow like CSS: 0 dy b spread colour. Sizes in film units; k = a fixed number of pixels per unit; leave it out and the blur grows with every camera and group
+function shadow(X,par,x,y,w,h,r,dy,b,sp,c,o,k){var l=sh(X,par,"Shadow",0,0,[{r:[x-sp*-1*-1,y+dy-sp,w+2*sp,h+2*sp,Math.max(0,r+sp)],f:c}]);var e=blur(l,b/2*(k||X.S));if(!k)grow(e,X.S);op(l,o);return l}
 function solid(X,c,name){var l=X.c.layers.addSolid(hex(c),name,X.c.width,X.c.height,1,X.c.duration);l.name=name;return l}
 // soft light: colour cloud, x y rx ry as in F.glow (fractions of the frame)
 function glow(X,g,name){var W=X.c.width,H=X.c.height,l=X.c.layers.addSolid([1,1,1],name||"Glow",W*3,H*3,1,X.c.duration);l.name=name||"Glow";tr(l,"p").setValue([g.x*W,g.y*H]);var m=l.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"),s=new Shape(),a=1.2*g.rx*W,b=1.2*g.ry*H,k=.5523,cx=W*1.5,cy=H*1.5;s.vertices=[[cx,cy-b],[cx+a,cy],[cx,cy+b],[cx-a,cy]];s.outTangents=[[a*k,0],[0,b*k],[-a*k,0],[0,-b*k]];s.inTangents=[[-a*k,0],[0,-b*k],[a*k,0],[0,b*k]];s.closed=true;m.property("ADBE Mask Shape").setValue(s);m.property("ADBE Mask Feather").setValue([a*FE,b*FE]);fillC(l,[[0,hex(g.c)]]);op(l,g.a==null?1:g.a);return l}

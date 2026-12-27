@@ -6,7 +6,7 @@ import json, os, re, subprocess, sys, glob
 try: import numpy as np
 except ImportError: raise SystemExit("This Python has no numpy (about 20 MB). Ask the user, then in the project folder:  python3 -m venv .venv  and  .venv/bin/python -m pip install numpy  (Windows: python -m venv .venv  and  .venv\\Scripts\\python -m pip install numpy). Run this again with that Python.")
 R = 48000; FPS = 25; F = R // FPS
-BIG, MID, SMALL, SOFT, BED = -3, -7, -10, -13, -17   # 3 dB lower than at first (the user, 2026-12-26: "the sfx need to be a little low"). Loudness against the voice: the 2-4 main moments | an action | a small action | air at a scene change | a sound that lies under a scene
+BIG, MID, SMALL, SOFT, BED = -3, -7, -10, -13, -17   # 3 dB lower than at first. Loudness against the voice: the 2-4 main moments | an action | a small action | air at a scene change | a sound that lies under a scene
 _C = {}
 def load(f, ch=1):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", str(ch), "-ar", str(R), "-f", "f32le", "-"], capture_output=True)
@@ -35,10 +35,21 @@ def _mean(q, n, mid=False): k = np.cumsum(np.pad(q, (n, n))); m = np.maximum(0, 
 def ear(y): return np.sqrt(_mean(shape(y, lambda f: (1 / np.sqrt(1 + (110 / f) ** 4)) * (1 + .58 * (f / 1500) ** 2 / (1 + (f / 1500) ** 2))) ** 2, 4800))   # how loud it is to the ear, over 100 ms
 def _conv(y, r): n = 2 ** int(np.ceil(np.log2(len(y) + len(r)))); return np.fft.irfft(np.fft.rfft(y, n) * np.fft.rfft(r, n), n)[:len(y)]
 def _same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, "rb").read() == open(b, "rb").read()
-def _swap(new, old):   # a file that is already right is left alone: After Effects may have it open
-    if _same(new, old): os.remove(new); return
-    try: os.replace(new, old)
-    except PermissionError: raise SystemExit(f"{old} is held by an open After Effects project. Ask the user to save and close that project, or work in a copy of the folder.")
+def _used():   # what the finished After Effects project plays: never written over, or the open project counts as changed
+    return set(json.load(open("ae/.sounds", encoding="utf-8"))) if os.path.exists("ae/.sounds") else set()
+def _swap(new, old):   # puts the new file in its place and says what it is called now: a file that is already right stays, one that After Effects uses gets a sister with a number. node ae/patch.mjs --sound takes it in
+    b, e = os.path.splitext(old); used = _used()
+    for k in range(1, 99):
+        f = old if k == 1 else f"{b} ({k}){e}"
+        if _same(new, f): os.remove(new); return f
+        if f in used: continue
+        try: os.replace(new, f); return f
+        except PermissionError: pass   # another program holds it
+    raise SystemExit(f"{old} cannot be written")
+def _gone(f):
+    if f in _used(): return
+    try: os.remove(f)
+    except PermissionError: pass   # still open somewhere: it goes with the next run
 def _wav(y, f, kind="pcm_s16le"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-", "-c:a", kind, "-bitexact", f], input=y.astype(np.float32).tobytes(), check=True)
 def _mix(j, stems=None):
     r = subprocess.run(["node", "kit/mix.mjs", j] + (["--stems", stems] if stems else []), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -75,13 +86,16 @@ def finish(cues, mix="mix.json", even=.35):
         wet = 0 if how == "end" else .09; a = (side * .7 + 1) * np.pi / 4; s = np.stack([y * g * 2 ** .5 + wet * _conv(y, r) for g, r in zip((np.cos(a), np.sin(a)), room)], 1); s *= .7 / np.abs(s).max()
         loud = float(db(ear(s.mean(1)).max())); top = float(db(np.abs(s).max())); g = min(ref + lv - loud, (-1 if want >= BIG else -3) - top)
         if at < 0: s = s[int(-at * F):]; at = 0
-        w = re.sub(r"[^\w .-]", "", f"{i + 1:02d} {name}") + ".wav"; old.discard(w); _wav(s, "audio/_new.wav"); _swap("audio/_new.wav", "audio/fx/" + w); at, g = round(at, 2), round(g, 1)
+        w = re.sub(r"[^\w .-]", "", f"{i + 1:02d} {name}") + ".wav"; old.discard(w); _wav(s, "audio/_new.wav"); w = os.path.basename(_swap("audio/_new.wav", "audio/fx/" + w)); old.discard(w); at, g = round(at, 2), round(g, 1)
         out.append({"file": "audio/fx/" + w, "at": at, "gain": g, "name": name}); k = int(round(at * F)); t = s[:max(0, len(sum_) - k)] * 10 ** (g / 20); sum_[k:k + len(t)] += t; rows.append((f, name, want, loud + g - ref, loud + g - under(f), g < ref + lv - loud - 1))
     for o in old:
-        if re.match(r"\d\d+ .*\.wav$", o): os.remove("audio/fx/" + o)   # effects of an earlier run
+        if re.match(r"\d\d+ .*\.wav$", o): _gone("audio/fx/" + o)   # effects of an earlier run
     _wav(sum_, "stems/_new.wav", "pcm_f32le"); _swap("stems/_new.wav", "stems/effects.wav"); json.dump(out, open("stems/effects.json", "w", encoding="utf-8"), indent=1)
     m["fx"] = [{"file": "stems/effects.wav", "at": 0, "gain": 0, "cues": "stems/effects.json"}]; json.dump(m, open(mix, "w", encoding="utf-8"), indent=1); said_ = _mix(mix, "stems/new")
-    for n in os.listdir("stems/new"): _swap("stems/new/" + n, "stems/" + n)
+    now = {n: os.path.basename(_swap("stems/new/" + n, "stems/" + n)) for n in os.listdir("stems/new")}; c = json.load(open("stems/" + now["cues.json"], encoding="utf-8"))
+    if c.get("music"): c["music"] = now.get(c["music"], c["music"]); json.dump(c, open("stems/cues.json", "w", encoding="utf-8"), indent=1)
+    for n in os.listdir("stems"):
+        if re.match(r"music_ducked.*\.wav$", n) and n != c.get("music"): _gone("stems/" + n)
     os.rmdir("stems/new")
     for f, name, want, got, over, weak in rows: print(f"{f / FPS:6.2f} s  frame {f:<6} {name:36} {got:6.1f} (wanted {want})" + (f"  over voice and music {over:6.1f}" if said else "") + ("   <- too peaky or too low to get loud enough: cut it shorter, pitch it up or take another" if weak else "   <- covered: move it a few frames or take a brighter sound" if said and over < -15.5 else ""))
     if said: o = [r[4] for r in rows]; print(f"{len(rows)} effects. Over voice and music: lowest {min(o):.1f}, middle {np.median(o):.1f}, highest {max(o):.1f} dB (good: about -14, -7, +5)")

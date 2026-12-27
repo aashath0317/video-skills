@@ -15,11 +15,12 @@ It is **not** a short SaaS video. A first try for a trading app was rejected for
 ## Steps
 1. **Get the real logo as SVG** and look at the brand. No SVG: ask for it, or take it from the brand's own press page (say which file, from where). Never redraw a logo, never trace a PNG by hand.
 2. **`node <skill>/starter/new.mjs <project> logo.svg`** starts the project and cuts the logo into its real parts: look at `logo-parts.png`.
-3. **Find the idea** with `references/brand-to-idea.md`. Write `IDEA.md`: brand facts, what each shape of the logo looks like, 5 or more ideas, the tests, the choice.
+3. **Find the idea** with `references/brand-to-idea.md`. **Every film is new:** first read `references/unique.md` of the skill `easy-saas-film`. The idea grows out of this brand and repeats nothing from earlier films or samples. Write `IDEA.md`: brand facts, what each shape of the logo looks like, 5 or more ideas, the tests, the choice.
 4. **Show the best three ideas as pictures and ask once.** Draw a strip of four moments for each (one HTML page, screenshot, about 1900 wide, with the real logo parts), send it, then one question dialog: which idea, and 2D or 3D if they have not said it. If they said "just make it", take the best idea and go on. After that no more stops.
 5. **Write the beats** (`references/craft.md`): what happens on which frame, and what turns into what. Put them on the hits of the music.
 6. **Build `scenes.js`** (`references/build.md`). Learn from the sample that is in it, then replace it. Render, look at a sheet of every 4th frame, then close-ups of every change of shape.
 7. **`node check.mjs`**, correct every LOOK. Then sound, then **straight on to After Effects** without asking: `ae/make.mjs`, `ae/compare.mjs`, `ae/render.mjs`. Deliver the MP4 and the `.aep` together.
+8. **Learn from it: craft, never ideas.** After the delivery write down what the film has used up; after the user's answer put repairs and clear wishes about craft into the skill: `references/learning.md` of `easy-saas-film`.
 
 3D: read `references/3d.md`. The idea and the rules stay the same.
 
@@ -29,6 +30,7 @@ It is **not** a short SaaS video. A first try for a trading app was rejected for
 - **One object:** can you name it in two words? Is it on screen from the first half second, and does it end up *inside* the logo?
 - **The odd thing:** if the logo has something odd (a raised letter, a gap, a tail), does the film explain it?
 - Every change is a change of shape or a push, never a cut or a fade.
+- Things that open or fold turn around a real joint, and no mask edge draws a line through a letter (`references/craft.md`).
 - The finished logo is exactly the official one and stands still for at least 1.8 seconds (1.5 in a 5 second film).
 
 ## More rules

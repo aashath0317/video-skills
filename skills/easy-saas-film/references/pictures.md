@@ -50,6 +50,9 @@ How to use: say the idea in plain words, find the closest row, then rebuild it w
 | Global | A blurred ball that sharpens into a globe. A map where light spreads from a few countries |
 | Customer proof | Face, name and one big result readable from the first frame; the quote types slowly; 2-3 small cards each repeat one number |
 
+## Drawing a thing that opens or folds
+Book, box, lid, laptop, envelope, umbrella: **look at the real thing or at two good drawings first** (where is the joint, what stays stiff, what bends, which sides are seen), then build a small model that turns around its joint. Never two outlines that change into each other: the user saw at once that a book made that way was wrong at the spine. Check the joint at full size in every pose and halfway between them. Rules, and a finished book to learn from: skill `logo-promo`, `references/craft.md` and `examples/jointed-book.js`.
+
 ## Colour carries meaning too
 - Problem: grey, beige or dark. Answer: colour and light. Most of the 12 films do this in some way.
 - Give each strong colour one job and keep it: "done", "AI is acting", "failed". Red or crimson only for bad.

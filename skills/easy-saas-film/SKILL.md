@@ -36,6 +36,8 @@ Read what you were given: site, app, README, code, screenshots. Write down, in p
 If the product or its audience is unclear, ask. Otherwise carry on.
 
 ### 2. Find the pictures
+**Every film is new: read `references/unique.md` first.** The idea grows out of this brand, and hero, story, look, start and end differ from every earlier film and from the samples.
+
 For each idea the film must land, pick or invent one picture with `references/pictures.md`. Then choose:
 - **the carrier**: the one thing that goes through the whole film;
 - **the before/after picture**: shown broken early, fixed later.
@@ -78,12 +80,26 @@ Follow `references/checks.md`. It is not optional: render, look at every scene a
 No sound effects unless the user asks for them in this video. When they do: `references/effects.md` (every visible action gets its real sound, evenly loud). Mix with `kit/mix.mjs`, deliver a 1920x1080 MP4, and say plainly what is a placeholder (voice, music, photos, data).
 
 ### 9. After Effects, in the same go
-**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs`, `node ae/compare.mjs` and `node ae/render.mjs` from the starter (Windows and Mac). `references/after-effects.md` has the traps. 3D cyber films only: the transitions from the shot list go into `ae/transitions.json` before `make.mjs`; look at them with `node ae/cuts.mjs`. Deliver the MP4 and the `.aep` together. Later changes are made inside the After Effects project. Other sizes only when the user asks for them.
+**Do not stop and do not ask: go straight on to After Effects** when the film has passed its checks, with `node ae/make.mjs` and `node ae/compare.mjs` from the starter (Windows and Mac). A big film takes 8 to 13 minutes to build: run it in the background. A change inside one scene: `node ae/patch.mjs <scene>`, about a minute.
+
+**The final video.** 2D film: `node kit/final.mjs film.html "Name.mp4"`, from the browser film with the motion blur of After Effects. Film with 3D objects or cyber transitions: `node ae/render.mjs`. Both take `--mb 46` when the file has a size limit.
+
+`references/after-effects.md` has the traps. 3D cyber films only: the transitions from the shot list go into `ae/transitions.json` before `make.mjs`; look at them with `node ae/cuts.mjs`. Deliver the MP4 and the `.aep` together. Other sizes only when the user asks for them.
+
+### 10. Changes: into After Effects first, no new video
+**After the first delivery every change goes only into the After Effects project, and the user checks it there. No new MP4 until they say that everything is right**. This holds for picture and sound.
+1. Change the source, then put it into the project: a scene with `node ae/patch.mjs <scene>`, a new mix with `node ae/patch.mjs --sound` (both: `<scene> --sound`). About a minute; After Effects stays open with the project.
+2. Tell the user where to look: the composition and the second ("open the MASTER composition, second 3.7"), what changed, and that the MP4 is still the old one. No numbers they did not ask for.
+3. Go round until they say it is right. Never start `final.mjs` or `ae/render.mjs` in between, also not "to be on the safe side". Single pictures for your own check are fine.
+4. Then render once. If the user has changed anything by hand in the project, the video must come from After Effects (`node ae/render.mjs`), or their changes are missing. `final.mjs` stops when it sees that.
+
+### 11. Learn from it: craft, never ideas
+After the delivery write down what the film has used up, and after the user's answer put repairs and clear wishes about craft into the skill: `references/learning.md`. Stories, heroes and looks are never learned.
 
 ### Long renders: live progress
 **Every long render is shown live.** The user wants to watch the real progress of the longest task, every time Blender or After Effects renders.
 1. Before the render: `node kit/progress.mjs` starts one page for all films on this computer, http://localhost:47800. Start it first, then open that address in the app's browser pane (`preview_start` with the url, `tabs_select` if it is already open). No browser pane in this app: `node kit/progress.mjs --open` shows it in the normal browser.
-2. Start the render in the background. `render3d.mjs` and `ae/render.mjs` report to the page by themselves: percent, pictures done, time left, speed and the newest Blender picture. The page shows every film that renders at the same time, one card each with **Pause** and **Continue** (of one film the job that needs the longest), never samples or tries. A film that the user has paused on the page is **not stuck**: never stop it, start it again or report it as an error. `node kit/progress.mjs list` shows every render and says "PAUSED BY THE USER". Wait, or do other work, until they press Continue.
+2. Start the render in the background. `render3d.mjs`, `ae/render.mjs` and `kit/final.mjs` report to the page by themselves: percent, pictures done, time left, speed and the newest Blender picture. The page shows every film that renders at the same time, one card each with **Pause** and **Continue** (of one film the job that needs the longest), never samples or tries. A film that the user has paused on the page is **not stuck**: never stop it, start it again or report it as an error. `node kit/progress.mjs list` shows every render and says "PAUSED BY THE USER". Wait, or do other work, until they press Continue.
 3. Any other render (your own Blender script, an older project): start `node kit/progress.mjs watch <folder of the pictures> --total=<pictures in the whole film> --film="Name"` in the background next to it. It only reads. One total for the whole film, not one per scene. It also counts the `.avi` parts of After Effects.
 4. Do not repeat the numbers in the chat every minute; say once that the page is open and when it should be ready. "No new picture for ..." on the page means waiting or stuck: look at it.
 

@@ -2,7 +2,7 @@
 
 1. **A reel with 20 flat logo animations**, looked at 6 pictures a second and measured picture by picture. Known limits: the reel cuts the end of each one short, so its hold times are too low for a delivered film; sizes and lengths are exact, "what it means" is judged by eye.
 2. **14 3D logo films** (17 to 46 s, most by one studio), looked at in 14 pictures each. Only for `3d.md`.
-3. Four promos for one trading app: three SaaS-like scenes (rejected), coin and candles (clever, "change the idea, look and movement"), a serious bull ("more cartoon, smoother and stronger, add sound"), **a cartoon bull with an acting face, slow-motion hit, own music and effects: approved.** Aim for the last one: a character with a will, a face that tells the story, sound on every action.
+3. Four promos for one trading app: three SaaS-like scenes (rejected), coin and candles (clever, "change the idea, look and movement"), a serious bull ("more cartoon, smoother and stronger, add sound"), **a cartoon bull with an acting face, slow-motion hit, own music and effects: approved.** What made it better was not "a character" but a thing that wants something, movement with weight and a sound for every action. Aim for that in a new way each time.
 
 Take the way of thinking, never a design, a character or a logo from them.
 

@@ -13,7 +13,7 @@ Needs next to it: the skills `easy-saas-film` and `html-to-ae-video`, **Blender 
 
 ## Steps
 1. **The brand.** Real logo (SVG), its colour, what the company really does, who watches. Never invent numbers, customers or claims.
-2. **The story in one line and the leader.** `references/story-and-flight.md`. Write `FILM.md`: the leader, 4 to 6 places, what builds itself in each, how one place opens the next, the words, the end.
+2. **The story in one line and the leader.** **Every film is new:** first read `references/unique.md` of the skill `easy-saas-film`. The idea grows out of this brand and repeats nothing from earlier films or samples. `references/story-and-flight.md`. Write `FILM.md`: the leader, 4 to 6 places, what builds itself in each, how one place opens the next, the words, the end.
 3. **Ask once**, in one dialog: which look (white, toy, dark: `references/looks.md`), voice or only words, music with its price. Skip what they already said. Then no more stops until the video is ready, unless they want to see test pictures first.
 4. `node <skill>/starter/new.mjs <project>`: a finished sample film. Read `render3d/shot.py` once, then replace everything under "the way" with your own places (`references/toolbox.md`). **Never deliver the sample's parcel, city, bridge and clock again for another brand.**
 5. `node world.mjs --try=12,60,140,...` one picture per place, real light. Look at full size, correct.
@@ -21,6 +21,7 @@ Needs next to it: the skills `easy-saas-film` and `html-to-ae-video`, **Blender 
 7. Open the live progress page (`node kit/progress.mjs`, http://localhost:47800), tell the user the time, then `node world.mjs` in the background. It can be stopped and goes on where it was.
 8. Words in `scenes.js` (`T(...)`), film: `node kit/render.mjs film.html frames --scale 1.5`, `node kit/encode.mjs frames film_silent.mp4`, sound with `kit/mix.mjs`.
 9. **Straight on to After Effects:** `node ae/make.mjs`, `node ae/compare.mjs --step 40`, `node ae/render.mjs`. Deliver the MP4 and the `.aep` together.
+10. **Learn from it: craft, never ideas.** After the delivery write down what the film has used up; after the user's answer put repairs and clear wishes about craft into the skill: `references/learning.md` of `easy-saas-film`.
 
 ## Is it good? (answer before showing it)
 - **Name the leader in two words.** Is it on screen, or leaving it for a reason, from the first second to the logo?

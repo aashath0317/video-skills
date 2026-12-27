@@ -1,6 +1,8 @@
-// puts every scene and the sound into the master comp
+// one line per finished scene, ae/make.mjs shows it
+function AE_TELL(t,first){var f=new File(ROOT+"ae/.progress.txt");f.open(first?"w":"a");f.writeln(t);f.close()}
+// puts every scene and the sound into the master comp. ae/patch.mjs builds single scenes again, with the same SCN functions
 function main(){var P=app.project,i,j,k,X,l,c,S=TIMES.scenes,bad=0;FOLD=P.items.addFolder("Parts");var SC=P.items.addFolder("Scenes"),M=P.items.addComp(MASTER,1920,1080,1,TIMES.len/FPS,FPS);
- for(i=0;i<S.length;i++){var a=S[i][1],b=(i<S.length-1)?S[i+1][1]:TIMES.len;try{X=SCN[S[i][0]](b-a);flushOsc();X.c.parentFolder=SC;l=M.layers.add(X.c);l.startTime=a/FPS;l.name=X.c.name;l.moveToEnd();M.markerProperty.setValueAtTime(a/FPS,new MarkerValue(X.c.name))}catch(e){OS=[];LOG.push(S[i][0]+": "+e.toString()+" @"+e.line)}}
+ for(i=0;i<S.length;i++){var a=S[i][1],b=(i<S.length-1)?S[i+1][1]:TIMES.len;try{var T9=new Date().getTime();X=SCN[S[i][0]](b-a);flushOsc();X.c.parentFolder=SC;l=M.layers.add(X.c);l.startTime=a/FPS;l.name=X.c.name;l.moveToEnd();M.markerProperty.setValueAtTime(a/FPS,new MarkerValue(X.c.name));AE_TELL("scene "+(i+1)+" of "+S.length+": "+S[i][0]+", "+X.c.numLayers+" layers, "+Math.round((new Date().getTime()-T9)/1000)+" s",!i)}catch(e){OS=[];LOG.push(S[i][0]+": "+e.toString()+" @"+e.line)}}
  if(MEAS)MEAS.remove();for(i=1;i<=P.numItems;i++)if(P.item(i) instanceof CompItem&&P.item(i)!=M)try{finish({c:P.item(i)})}catch(e){}
  for(i=1;i<=P.numItems;i++){c=P.item(i);if(c instanceof CompItem)for(k=1;k<=c.numLayers;k++){var G=c.layer(k).property("ADBE Transform Group");for(j=1;j<=G.numProperties;j++)if(G.property(j).expressionError){bad++;if(bad<4)LOG.push(c.name+"/"+c.layer(k).name+": "+G.property(j).expressionError+" @0")}}}
  var A=P.items.addFolder("Sound"),C={},q;for(i=0;i<AUDIO.length;i++){q=AUDIO[i];if(!C[q.file]){C[q.file]=P.importFile(new ImportOptions(File(ROOT+q.file)));C[q.file].parentFolder=A}l=M.layers.add(C[q.file]);l.startTime=q.at/FPS;l.name=q.name;l.property("ADBE Audio Group").property("ADBE Audio Levels").setValue([q.gain,q.gain]);l.moveToEnd()}

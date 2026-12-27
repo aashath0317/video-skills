@@ -15,14 +15,20 @@ F.film({len:250,font:"Inter,sans-serif",audio:"final.wav",scenes:[
 
 ```
 node kit/render.mjs film.html frames --scale 1.5        1920x1080 (scale 3 = 4K), --from --to --step --jobs
+node kit/render.mjs film.html frames --list 40,516-580   draws only these frames again, into the same folder
 node kit/encode.mjs frames film.mp4                      always this, not plain ffmpeg: it sets the colour range right
+node kit/keys.mjs                                        a second: finds what After Effects would stop on (two keys on one frame, names, too modern code). After every change of the scenes
+node kit/final.mjs film.html "Name.mp4" [--mb 46]        THE FINAL VIDEO of a 2D film: motion blur, sound of film.mp4, size limit. For changes: only after the user's OK in After Effects
+node kit/size.mjs in.mp4 out.mp4 46                      any finished video, at most 46 MB
 node kit/check.mjs film.html frames                      then kit/sheet.mjs, kit/mix.mjs
 node kit/look.mjs frames out.jpg 45 118 170 215          chosen frames, large, two per row
 node kit/voice.mjs / node kit/sfx.mjs                    voice and effects with ElevenLabs (credits; both have --dry)
 <python> kit/effects.py look | get                       sound effects: check and download the raw sounds; sfx.py (from kit/effects-example.py) places, levels and mixes them (references/effects.md)
 ```
 
-**Final render: `--scale 4.5` into its own folder**, then `encode.mjs` shrinks it to 1920x1080. Chrome rounds positions to whole pixels, so slow moves tremble at `--scale 1.5` (0.48 px measured; 0.02 px this way). Use 1.5 only for checks. Place moving things with `F.at`, `F.cam` or a transform, never by animating `left`/`top`.
+**Final video: `final.mjs`.** It measures how far things move in every frame, draws up to 32 pictures for a fast frame and averages them (shutter 90 degrees, as in After Effects), and keeps lamps and new words sharp at the moment they switch. 1,400 frames took 4 to 8 minutes. Finished seconds stay in `final/`: after a change only the changed ones are drawn again, so just run it once more. It needs `film.mp4` (from `mix.mjs`) for the sound. Without motion blur the film looks cheap: never deliver `frames/` as they are.
+
+Chrome puts level letters on whole pixels, so words trembled in slow moves (0.5 to 0.8 px). `film.js` now turns them by 0.04 degrees while rendering, which nobody sees: 0.1 px. Place moving things with `F.at`, `F.cam` or a transform, never by animating `left`/`top`.
 
 For 50 fps use `--step .5` and `encode.mjs --fps 50`.
 

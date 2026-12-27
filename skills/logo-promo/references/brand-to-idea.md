@@ -35,7 +35,7 @@ Eight ways that work, seen in 20 finished logo animations:
 ## 4. Test them, keep one
 Give each idea 0, 1 or 2 points: **only this brand** (swap test), **shapes really match** (lay the object over the logo part: same outline, same proportions?), **one clear action**, **explains the odd thing**, **surprise with a smile**. Under 7 of 10: look further. An idea whose shapes match by themselves wins over a cleverer one that needs a trick.
 
-**An actor beats an object.** A film for a trading app with a coin and candles was clever and well moved, and still not enough. Of three new strips the client chose the bull: a character that wants something, tries, fails and tries again. So always have at least one idea with a living thing or a thing with a will among the five: what animal, person or creature belongs to this brand's world or its sayings (bull market, watchdog, early bird)?
+**A will beats a trick.** A film for a trading app with a coin and candles was clever and well moved, and still not enough. Of three new strips the client chose the bull: a character that wants something, tries, fails and tries again. A character is one way, not the standard: when the last promos had one, look for another. Still, have one idea with a living thing or a thing with a will among the five: what animal, person or creature belongs to this brand's world or its sayings (bull market, watchdog, early bird)?
 
 Never an idea because it is easy to build. Never the first idea without four others beside it.
 
