@@ -103,7 +103,7 @@ On Windows, After Effects stays open with the finished project.
 
 ## Live progress of long renders
 
-While Blender or After Effects renders, open **http://localhost:47800** in any browser on the same computer. Claude opens it for you when it can. You see the percentage, the time left and the newest Blender picture, always for the task that needs the longest. Nothing leaves your computer.
+While Blender or After Effects renders, open **http://localhost:47800** in any browser on the same computer. Claude opens it for you when it can. Every video that is rendering has its own card with the percentage, the time left and the newest picture. **Pause** freezes a video where it is, so another one can go faster; **Continue** carries on from there. A paused video still uses memory, and a restart of the computer ends it. Nothing leaves your computer.
 
 ## Voice and music (optional)
 

@@ -1,5 +1,5 @@
 // Finds After Effects and runs scripts in it, on Windows and on a Mac. AE_PATH (the After Effects folder) wins over the search.
-import fs from"node:fs";import os from"node:os";import{spawn,spawnSync}from"node:child_process";
+import fs from"node:fs";import os from"node:os";import{spawn,spawnSync}from"node:child_process";import{paused}from"../kit/progress.mjs";
 export const MAC=process.platform==="darwin",RAW=MAC?".mov":".avi",slash=p=>p.replace(/\\/g,"/");
 export function ae(){const root=MAC?"/Applications":"C:/Program Files/Adobe",tail=MAC?"":"/Support Files",r=MAC?"aerender":"aerender.exe";
  const d=process.env.AE_PATH?slash(process.env.AE_PATH):(fs.existsSync(root)?fs.readdirSync(root):[]).filter(x=>/^Adobe After Effects/.test(x)&&fs.existsSync(`${root}/${x}${tail}/${r}`)).sort().map(x=>`${root}/${x}${tail}`).pop();
@@ -16,9 +16,9 @@ export async function runScript(jsx,answer,aep){const a=ae();if(!MAC){if(/\s/.te
  const c=spawn("osascript",["-e","with timeout of 900 seconds","-e",`tell application "${a.app}" to DoScriptFile "${jsx}"`,"-e","end timeout"],{stdio:["ignore","ignore","pipe"]});let e="";c.stderr.on("data",d=>e+=d);
  c.on("close",()=>{if(/-1743|not auth/i.test(e))console.error("macOS blocked it: allow this app to control After Effects in System Settings > Privacy & Security > Automation, then run this again.");else if(e&&!/-609|-128|connection is invalid/i.test(e))console.error(e.trim())});c.unref();c.stderr.unref?.()}
 // first: seconds until the first picture must be there. After Effects sometimes hangs while it starts: then it is ended and part() tries again
-export const run=(cmd,args,hear,first)=>new Promise(r=>{const c=spawn(cmd,args,{stdio:["ignore","pipe","pipe"]});let o="";if(first)setTimeout(()=>{if(!/\(\d+\): /.test(o)&&c.exitCode===null){o+="\nHUNG AT START";MAC?c.kill():spawnSync("taskkill",["/F","/T","/PID",String(c.pid)])}},first*1000).unref();c.stdout.on("data",d=>{o+=d;hear?.(o)});c.stderr.on("data",d=>o+=d);c.on("error",e=>r({code:1,out:String(e)}));c.on("close",code=>r({code,out:o}))});
+export const run=(cmd,args,hear,first)=>new Promise(r=>{const c=spawn(cmd,args,{stdio:["ignore","pipe","pipe"]});let o="";if(first){let left=first;const w=setInterval(()=>{if(/\(\d+\): /.test(o)||c.exitCode!==null)return clearInterval(w);if(paused(process.pid)||paused(c.pid)||(left-=2)>0)return;/* the time the user has paused it does not count */clearInterval(w);o+="\nHUNG AT START";MAC?c.kill():spawnSync("taskkill",["/F","/T","/PID",String(c.pid)])},2000);w.unref()}c.stdout.on("data",d=>{o+=d;hear?.(o)});c.stderr.on("data",d=>o+=d);c.on("error",e=>r({code:1,out:String(e)}));c.on("close",code=>r({code,out:o}))});
 export const frames=async f=>fs.existsSync(f)?+((await run("ffprobe",["-v","error","-count_packets","-select_streams","v","-show_entries","stream=nb_read_packets","-of","csv=p=0",f])).out.match(/^\s*(\d+)/m)?.[1]||0):0;
-const LOCK=os.tmpdir()+"/film-blender.lock",alive=()=>{try{process.kill(+fs.readFileSync(LOCK,"utf8"),0);return true}catch{return false}};
+const LOCK=os.tmpdir()+"/film-blender.lock",alive=()=>{try{const p=+fs.readFileSync(LOCK,"utf8");process.kill(p,0);return!paused(p)}catch{return false}}/* a Blender film that the user has paused lets others go first */;
 export async function noBlender(say){if(!alive())return;say?.();console.log("Blender is drawing: waiting for it (both at once nearly stand still)");while(alive())await new Promise(r=>setTimeout(r,3000))}
 // seen(n): called with the pictures finished so far, After Effects writes a line for each one
 // pictures that differ from both neighbours while the neighbours are alike: After Effects sometimes writes half a picture without an error when memory is short and it renders several at once
