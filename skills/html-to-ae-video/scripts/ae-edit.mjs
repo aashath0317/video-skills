@@ -46,7 +46,7 @@ if(state==='edited')throw Error(`${name}.aep has unsaved changes in After Effect
 runAE(jsx)
 for(let i=0;!(existsSync(out)&&statSync(out).size);i++){await new Promise(r=>setTimeout(r,500));if(i>240)throw Error('After Effects gave no answer in 2 minutes. Look for a dialog on screen, and check that "Allow Scripts to Write Files" is on in its Scripting & Expressions settings. The project was not changed.')}
 await new Promise(r=>setTimeout(r,800));const [result,...lines]=readFileSync(out,'utf8').replace(/^\uFEFF/,'').split('\n');console.log(lines.join('\n'))
-if(result.trim()!=='OK'){if(!list&&state==='mine')show(slash(aep),state,dir);rmSync(tmp,{force:true});throw Error('The change was not made; the project is as it was.')}
+if(result.trim()!=='OK'){if(!list&&state!=='none')show(slash(aep),state,dir);rmSync(tmp,{force:true});throw Error('The change was not made; the project is as it was.')}
 if(!list){
  const at=new Date().toISOString().slice(0,19).replace(/[T:]/g,'-'),bak=join(p,'ae/backups',`${name} ${at}.aep`);mkdirSync(join(p,'ae/backups'),{recursive:true});copyFileSync(aep,bak);renameSync(tmp,aep)
  console.log(`changed ${slash(aep)}\nbefore the change: ${slash(bak)}`);show(slash(aep),state,dir)}

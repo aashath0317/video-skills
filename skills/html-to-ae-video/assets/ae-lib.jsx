@@ -1,7 +1,7 @@
 // After Effects helpers, ExtendScript (ES3). ae-build.mjs puts ROOT, D (data.json), BRIEF and OPT above this and your scenes below it.
 // ExtendScript reads nested a?b:c?d:e wrongly: always write a?b:(c?d:e).
 var LOG=[],P,MINE=false,FO={},CACHE={},FPS=BRIEF.fps,DUR=BRIEF.duration,W=BRIEF.width,H=BRIEF.height;
-function col(h){h=BRIEF.colours[h]||h;h=h.replace("#","");return [parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255];}
+function col(h){var name=h;h=BRIEF.colours[h]||h;if(h=="white")h="#ffffff";if(h=="black")h="#000000";if(!/^#[0-9a-f]{6}$/i.test(h))throw Error("brief.json has no colour \""+name+"\"");h=h.replace("#","");return [parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255];}
 function sn(t){return Math.round(t*FPS)/FPS;}
 function log(s){LOG.push(s);}
 // ---------- keys ----------
@@ -127,17 +127,20 @@ function place3d(c,cc,name){var l=c.layers.add(cc);l.name=name||cc.name;l.motion
  // no blur on the first and last frame: there is no frame before or after them, and the object would turn half transparent
  m=l.property("ADBE Effect Parade").property(1);K(m.property(3),[[0,0],[2/FPS,274,"H"],[DUR-2/FPS,0,"H"]]);K(m.property(4),[[0,0],[2/FPS,-137,"H"],[DUR-2/FPS,0,"H"]]);return l;}
 function errors(c){var bad=0,walk=function(g,l){for(var i=1;i<=g.numProperties;i++){var p=g.property(i);if(p.propertyType==PropertyType.PROPERTY){try{if(p.canSetExpression&&p.expression&&p.expressionError){bad++;log("EXPRESSION "+c.name+" / "+l.name+" / "+p.name+": "+p.expressionError);}}catch(e){}}else walk(p,l);}};for(var i=1;i<=c.numLayers;i++)walk(c.layer(i),c.layer(i));return bad;}
+// every voice line, the music and every effect as a layer of its own, in one comp so that MAIN stays readable
+function soundLayers(M){var c=comp("SOUND (every effect is a layer)",P.rootFolder),i,o,l;for(i=0;i<D.audio.length;i++){o=D.audio[i];l=c.layers.add(item(o.file));l.source.parentFolder=FO.audio;l.name=o.name;l.startTime=o.at;l.property("ADBE Audio Group").property("ADBE Audio Levels").setValue([o.gain,o.gain]);l.label=/^Voice/.test(o.name)?10:(/^Music/.test(o.name)?13:8);}l=M.layers.add(c);l.name="SOUND (open it: voice, music, effects)";l.moveToEnd();}
 app.beginSuppressDialogs();
 try{
  if(app.project&&(app.project.numItems>0||app.project.file))throw Error("A project is already open. Nothing was changed.");
  MINE=true;app.newProject();P=app.project;P.bitsPerChannel=16;P.expressionEngine="javascript-1.0";
  FO.scenes=P.items.addFolder("Scenes");FO.parts=P.items.addFolder("Parts");FO.models=P.items.addFolder("3D models and light");FO.foot=P.items.addFolder("Footage");FO.audio=P.items.addFolder("Audio");
  var MAIN=comp("MAIN",P.rootFolder);BUILD(MAIN);
+ if(D.audio&&D.audio.length)soundLayers(MAIN);
  if(OPT.audio){var au=MAIN.layers.add(item("mix.wav"));au.name="Sound - full mix";au.moveToEnd();
   // the parts, switched off: to change one, switch the full mix off and these on
   var PT=[["voice.wav","voice"],["music.wav","music"],["fx.wav","effects"]],pi,pl;for(pi=0;pi<3;pi++)if(new File(ROOT+PT[pi][0]).exists){pl=MAIN.layers.add(item(PT[pi][0]));pl.name="Sound - "+PT[pi][1]+" only (off)";pl.audioEnabled=false;pl.moveToEnd();}}
  var bad=0;for(var ii=1;ii<=P.numItems;ii++)if(P.item(ii) instanceof CompItem)bad+=errors(P.item(ii));if(bad)log(bad+" expression errors");log("BUILD-OK");
 }catch(e){log("BUILD-FAILED line "+e.line+": "+e.toString());}
-try{if(MINE){var cl=LOG.length==1&&LOG[0]=="BUILD-OK",f;if(!cl){f=P.items.addFolder("build log");f.comment="FILMLOG["+LOG.join(" | ")+"]";}P.save(new File(OPT.save));}}catch(e2){}
+try{if(MINE){var cl=LOG.length==1&&LOG[0]=="BUILD-OK",ok=false,f,li;for(li=0;li<LOG.length;li++)if(LOG[li]=="BUILD-OK")ok=true;if(!cl){f=P.items.addFolder("build log");f.comment="FILMLOG["+LOG.join(" | ")+"]";}P.save(new File(ok||!OPT.failed?OPT.save:OPT.failed));}}catch(e2){}
 // the window stays open for the user: close and open the saved project again, because showing a comp while the script still runs makes After Effects report an internal error
 if(MINE&&OPT.quit&&!OPT.stay)app.quit();else if(MINE&&OPT.stay&&app.project.file){var DONE=app.project.file;app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);app.endSuppressDialogs(false);app.open(DONE);}else app.endSuppressDialogs(false);

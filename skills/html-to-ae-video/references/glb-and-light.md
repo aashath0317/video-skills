@@ -8,9 +8,10 @@ Export a function that receives the geometry helpers `G` and returns the list of
 - `G.slab(w,h,d,corner,edge)` flat things with round corners: bank cards, phones, terminals. Add `image:'textures/card.png'` with colour `#ffffff` to put artwork on the front. To change what a screen shows, make two models with different images and swap them.
 - `G.lathe([[radius,y],...])` cups, bottles, coins, bulbs. List the outside from bottom to top, then the inside from top to bottom. Put points close together for a tighter corner.
 - `G.tube([[x,y,z],...],r)` handles, wires, rings. `G.sphere(r)`. `G.facets(triangles)` for folded paper, with `doubleSided:true`.
-- `G.merge(...)`, `G.move(g,x,y,z)`.
+- `G.merge(...)`, `G.move(g,x,y,z)`, `G.turnX(g,degrees)`, `G.turnY(g,degrees)`, `G.bend(g,(x,y,z)=>[x,y,z])` for dents, waves and sagging cloth.
+- Clean corners: `G.spin(G.poly([[radius,y,rounding],...]),seg,from,to)` for cups, dishes and cut-open things, `G.puck(r,h,edge)` for stands and lids, `G.torus(R,r)` for rings. List the line along the underside outwards, up the outside, then inwards over the top.
 
-- `G.letters(O.name,size,depth,edge)` raised letters with a round edge. Make the outlines first: `python scripts/outlines.py P name="Exit" font.ttf`, then read `outlines.json` in `models.mjs`. Dark letters need `tint:1, roughness:.9` on the model, or After Effects shows them grey.
+- `G.letters(O.name,size,depth,edge)` raised letters with a round edge. Make the outlines first: `python scripts/outlines.py P name="Exit" font.ttf`, then read `outlines.json` in `models.mjs`. Dark letters are safe: dark paint gets its finish by itself.
 
 **One object, several jobs.** A GLB cannot change its proportions in After Effects. When the hero turns from a sign into a card into a phone, make one model for each job and swap them at the moment the object is seen edge-on, in the film as well as in After Effects. Give neighbours the same depth, and let size changes happen through scale, so the swap cannot be seen.
 
@@ -40,7 +41,7 @@ Tune with `probe.mjs`, which prints both colours:
 | What you see in After Effects | Change |
 |---|---|
 | All too dark or bright | `power` (100 is normal; `--light=` overrides it) |
-| Dark objects look grey, strong colours pale | that model's `tint` up: `tint:1, roughness:.9` for very dark ones. Strong yellow: `tint:1, roughness:.95` and paint about 8 % darker. `tint` near .5 with a glossy surface goes too dark |
+| Strong colours pale | that model's `tint` up. Very dark and near-white paints get the right finish by themselves, also when one model has many colours (`exact:true` keeps your own numbers). Strong yellow: `tint:1, roughness:.95` and paint about 8 % darker. `tint` near .5 with a glossy surface goes too dark |
 | Highlight too weak or too sharp | `highlight` up, or `roughness` (0.38 glossy, 0.6 soft, 0.9 matte) |
 | Colour cast | `balance` [red, green, blue] |
 

@@ -71,3 +71,19 @@ export function letters(contours,size,depth,edge){
  }
  return g
 }
+
+// ---- turned and bent shapes with clean corners (lathe() rounds every corner a little; use these for cups, dishes, stands, rings, buttons) ----
+// a line through corners [x,y,radius]; the radius rounds that corner
+export const poly=(P,n=8)=>{const out=[];P.forEach((p,i)=>{const [x,y,r=0]=p;if(!r||!i||i===P.length-1)return out.push([x,y]);const a=P[i-1],b=P[i+1],la=hypot(a[0]-x,a[1]-y),lb=hypot(b[0]-x,b[1]-y),q=min(r,la*.499,lb*.499),A=[x+(a[0]-x)/la*q,y+(a[1]-y)/la*q],B=[x+(b[0]-x)/lb*q,y+(b[1]-y)/lb*q];for(let k=0;k<=n;k++){const t=k/n,u=1-t;out.push([u*u*A[0]+2*u*t*x+t*t*B[0],u*u*A[1]+2*u*t*y+t*t*B[1]])}});return out.filter((p,i)=>!i||hypot(p[0]-out[i-1][0],p[1]-out[i-1][1])>.05)}
+// turns a line [[radius,y],...] round the upright axis; from..to in turns leaves it cut open. Order: along the underside outwards, up the outside, then the top inwards. The other way round the surface faces inwards and is not seen
+export const spin=(L,seg=72,from=0,to=1)=>{const N=L.map((p,i)=>{let x=0,y=0;for(const [a,b] of [[i-1,i],[i,i+1]])if(L[a]&&L[b]){x+=L[b][1]-L[a][1];y-=L[b][0]-L[a][0]}const l=hypot(x,y)||1;return [x/l,y/l]}),g={pos:[],nor:[],uv:[],idx:[]},m=L.length
+ for(let i=0;i<=seg;i++){const a=(from+(to-from)*i/seg)*2*PI,s=sin(a),c=cos(a);L.forEach(([r,y],j)=>{g.pos.push(r*s,y,r*c);g.nor.push(N[j][0]*s,N[j][1],N[j][0]*c);g.uv.push(.5,.5)})}
+ for(let i=0;i<seg;i++)for(let j=0;j<m-1;j++){const k=i*m+j;g.idx.push(k,k+m,k+1,k+1,k+m,k+m+1)}return g}
+export const puck=(r,h,edge=8,y=0,seg=72)=>spin(poly([[0,y],[r,y,edge],[r,y+h,edge],[0,y+h]]),seg) // a round slab, its foot at y
+export const torus=(R,r,seg=100,n=30)=>spin(Array.from({length:n+1},(_,i)=>{const a=(-90+360*i/n)*PI/180;return [R+r*cos(a),r*sin(a)]}),seg) // a ring that lies flat; turnX(...,90) makes it face the viewer
+const turned=(g,f)=>{const T=a=>{const o=[];for(let i=0;i<a.length;i+=3)o.push(...f(a[i],a[i+1],a[i+2]));return o};return {...g,pos:T(g.pos),nor:T(g.nor)}}
+export const turnX=(g,d)=>{const s=sin(d*PI/180),c=cos(d*PI/180);return turned(g,(x,y,z)=>[x,y*c-z*s,y*s+z*c])}
+export const turnY=(g,d)=>{const s=sin(d*PI/180),c=cos(d*PI/180);return turned(g,(x,y,z)=>[x*c+z*s,y,z*c-x*s])}
+// moves every point with f(x,y,z) -> [x,y,z] and works the surface out again: dents, waves, sagging cloth
+export const bend=(g,f)=>{const pos=[];for(let i=0;i<g.pos.length;i+=3)pos.push(...f(g.pos[i],g.pos[i+1],g.pos[i+2]));const K=i=>[0,1,2].map(k=>Math.round(pos[i*3+k]*20)).join(),M={};for(let t=0;t<g.idx.length;t+=3){const q=[0,1,2].map(k=>g.idx[t+k]),[a,b,c]=q.map(i=>pos.slice(i*3,i*3+3)),u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const i of q){const o=M[K(i)]??=[0,0,0];n.forEach((x,k)=>o[k]+=x)}}
+ const nor=[];for(let i=0;i<pos.length/3;i++){const o=M[K(i)]||[0,1,0],l=hypot(...o)||1;nor.push(...o.map(x=>x/l))}return {...g,pos,nor}}

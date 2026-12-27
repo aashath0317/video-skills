@@ -17,7 +17,7 @@
 | Flat card turning over | `c.scale(squash(t,a,b),1)` |
 | Anything else | `c` is the normal canvas context |
 
-A name that is used twice shows only as "Film did not become ready". Names already taken: `T` (Three.js), `Q on t a btn seek lab show tick stop go last` (the page), `squash faceOn film model pose text words box circle font width`, `E O S SPR`, `W H BW BH CX CY PI TAU`, `c f v3 rgb col mix clamp at`. Call your cue times `CUE`.
+A name that is used twice stops `build.mjs`, which says which one. Names already taken: `T` (Three.js), `Q on t a btn seek lab show tick stop go last` (the page), `squash faceOn film model pose text words box circle font width`, `E O S SPR`, `W H BW BH CX CY PI TAU`, `c f v3 rgb col mix clamp at`. Call your cue times `CUE`.
 
 Colours are names from `brief.json`. Weights are 400, 500, 600 or 700 only: After Effects has those as separate fonts, so other weights would not match.
 
@@ -31,6 +31,20 @@ Colours are names from `brief.json`. Weights are 400, 500, 600 or 700 only: Afte
 | `SPR(t,a,b)` | springy overshoot | cards, buttons, text landing |
 
 Add `arc(e,h)` to y so travelling objects curve.
+
+## Many places: `examples/acts/`
+
+| Use | Call |
+|---|---|
+| A place | `A=act('Name',from,to,[shadow strength,distance,softness]).ground('sand',[GP('rip')],from,to,opening)`; the next act starts before this one ends |
+| Scene change | `hole(t=>[x,y,radius])`, `spread(x,y,start)`, `edge(t=>x)`, `wave(1 or 0)`, `drips()`, `lids()`. Give it a reason in the picture: the hole of a ring that flies past, something that wipes |
+| Pattern | `rip` rings, `dots`, `rays`, `strips`; needs the colour `<name>P` in `brief.json` |
+| Things | `rig('Name',from,to,t=>pose).add('Part','model','colour',pose or t=>pose)`; on another thing: `upon(TABLE,t=>pose)` |
+| Weight | `fall(t,landsAt)`, `hops(t,[[from,to,height]])`, `sq(jelly(t-landsAt))` |
+| Words | `A.over.push(...lay('id',y,size,x,'c',[['word ','ink',in,out]]))`, or `A.under` behind the things. In and out are the times of the voice |
+
+What belongs to a change is drawn in the **new** act, on top: the ring that flies past, the thing that wipes. When a thing goes from one act into the next, end the old rig on the frame where the new one starts, with the same pose. A thing that lies in front of another must still do so after the change of act.
+Test each change with `--sheet` at five moments. Things that wait below the picture for their entrance: far enough away, or they show before the ground has opened.
 
 ## Rules that make stage 2 easy
 

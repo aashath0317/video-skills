@@ -1,0 +1,7 @@
+{
+ "look": "3d", "name": "acts", "title": "Acts (plain shapes, no story)", "width": 1920, "height": 1080, "fps": 60, "duration": 11, "grain": 0.2, "aeFont": "DMSans24pt",
+ "colours": {
+  "sand": "#f1e9dd", "sandP": "#e4d9c8", "slate": "#22303c", "slateP": "#2d3d4b", "moss": "#8fb39a", "mossP": "#80a68c", "clay": "#d98f6c", "clayP": "#cd8160", "mist": "#c9d6df", "mistP": "#b9c9d4",
+  "ink": "#1d2730", "paper": "#fbf8f3", "red": "#d8543a", "blue": "#3d6fa5"
+ }
+}

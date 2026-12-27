@@ -32,9 +32,11 @@ Name layers so a designer understands them. Put controls on nulls. Prefer a few 
 - Cube and sphere meshes cannot be made by script before version 26.3.
 - Text expressions under motion blur are read between frames; `counter()` handles it.
 - Layers on a parent inherit its movement but not its opacity.
-- Scripts here may not write files. A build that fails saves its message inside the project, and `ae-build` prints it.
+- Scripts here may not write files. A build that fails saves its message inside `<name> - failed build.aep`, and `ae-build` prints it. The project of the last good build is not touched.
+- In data from the film, object movement counts in frames, but the times of grounds and words are seconds.
+- A colour name that is missing in `brief.json` stops the build and is named. `white` and `black` are always there.
 - `aerender` needs full paths. H.264 straight from After Effects can fail, so the tool renders lossless parts and encodes with FFmpeg.
-- Fonts: the static `Inter18pt` family matches the film's font. For another font put `font.woff2` in the project, set `"aeFont"` in brief.json to its PostScript name before the dash, and check the build prints no FONT MISSING.
+- Fonts: the static `Inter18pt` family matches the film's font. For another font put `font.woff2` in the project, set `"aeFont"` in brief.json to its PostScript name before the dash, and check the build prints no FONT MISSING. A typeface with a single file works too: copy its .ttf as `font.woff2` and use that one weight everywhere.
 
 ## Reading the comparison
 
